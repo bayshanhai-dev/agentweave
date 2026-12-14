@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgentWeave · 本地协作</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f6f8;
+      color: #19283b;
+      font: 15px/1.6 system-ui;
+      margin: 0;
+    }
+    header {
+      background: #112739;
+      color: white;
+      padding: 22px 5%;
+      font-size: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header span {
+      font-size: 13px;
+      color: #95e8cb;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(200px, 26%) minmax(0, 1fr);
+      gap: 36px;
+      margin: 26px auto;
+      width: 90%;
+      max-width: 1180px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 14px;
+    }
+    button,
+    article {
+      font: inherit;
+      display: block;
+      text-align: left;
+      border: 1px solid #dfe5eb;
+      border-radius: 12px;
+      background: white;
+      color: inherit;
+      padding: 14px 18px;
+      margin: 0 0 10px;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+    button {
+      cursor: pointer;
+    }
+    button.active {
+      color: #106053;
+      background: #d9f5ec;
+      border-color: #a7d9cc;
+    }
+    small {
+      display: block;
+      color: #657487;
+      font-size: 13px;
+    }
+    article span {
+      color: #126451;
+      float: right;
+      font-size: 13px;
+    }
+    p {
+      white-space: pre-wrap;
+      margin: 10px 0;
+    }
+    @media (max-width: 640px) {
+      main {
+        display: block;
+      }
+      header {
+        font-size: 16px;
+      }
+      h2 {
+        margin-top: 20px;
+      }
+    }
+  </style>
+  <header><b>AgentWeave　/　V2</b><span id="live">本机只读</span></header>
+  <main>
+    <aside>
+      <h2>群组</h2>
+      <nav></nav>
+      <h2>会话</h2>
+      <div id="members"></div>
+    </aside>
+    <section>
+      <h2>跨产品消息 · 最近 100 条投递</h2>
+      <div id="feed"></div>
+    </section>
+  </main>
+  <script nonce="AW_NONCE">
+    let selected = "",
+      snapshot;
+    function add(parent, tag, text) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    }
+    function render() {
+      const { members, feed } = snapshot;
+      const nav = document.querySelector("nav"),
+        people = document.querySelector("#members"),
+        list = document.querySelector("#feed");
+      nav.replaceChildren();
+      people.replaceChildren();
+      list.replaceChildren();
+      for (const r of new Set([
+        "",
+        ...members.map((x) => x.room),
+        ...feed.map((x) => x.room),
+      ])) {
+        const button = add(nav, "button", r ? "# " + r : "全部群组");
+        button.classList.toggle("active", selected === r);
+        button.onclick = () => {
+          selected = r;
+          render();
+        };
+      }
+      for (const m of members.filter((m) => !selected || m.room === selected)) {
+        const row = add(people, "article", "");
+        add(row, "b", m.alias);
+        add(
+          row,
+          "small",
+          m.host +
+            " · " +
+            m.room +
+            " · " +
+            (Date.now() - m.seen < 45000 ? "最近连接" : "连接未知"),
+        );
+        add(
+          row,
+          "small",
+          JSON.parse(m.profile).capabilities?.join(" · ") || "",
+        );
+      }
+      if (!people.children.length) add(people, "small", "暂无已配对的群成员");
+      for (const m of feed.filter((m) => !selected || m.room === selected)) {
+        const row = add(list, "article", "");
+        add(
+          row,
+          "span",
+          {
+            pending: "待收取",
+            claimed: "已领取",
+            acknowledged: "已确认收取",
+            dead_letter: "重试耗尽",
+            cancelled: "已取消",
+          }[m.state],
+        );
+        add(row, "b", m.sender + " → " + m.recipient);
+        add(
+          row,
+          "small",
+          "# " +
+            m.room +
+            "　" +
+            new Date(m.created).toLocaleString() +
+            "　" +
+            (m.parent ? "回复" : "请求") +
+            " · " +
+            m.correlation.slice(0, 8),
+        );
+        add(row, "p", m.body);
+        if (m.state === "dead_letter") add(row, "small", m.id);
+      }
+      if (!list.children.length)
+        add(
+          list,
+          "article",
+          "暂无消息。会话通过插件发送第一条消息后会显示在这里。",
+        );
+    }
+    async function refresh() {
+      const live = document.querySelector("#live");
+      try {
+        const response = await fetch("data");
+        snapshot = await response.json();
+        render();
+        live.textContent = "本机只读 · " + new Date().toLocaleTimeString();
+      } catch {
+        live.textContent = "连接中断 · 数据可能过期";
+      }
+      setTimeout(refresh, 2500);
+    }
+    refresh();
+  </script>
+</html>
