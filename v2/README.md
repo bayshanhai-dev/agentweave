@@ -43,6 +43,49 @@ claude --mcp-config "{\"mcpServers\":{\"agentweave\":$(npm run --silent aw -- co
 4. 告诉 Claude「用 update_profile 声明能力 tts」。在 Codex 中说「查找 podcast 中能做 tts 的队友，给它发一句测试请求」。在 Claude 中说「查收 podcast，确认收取并回复」，再让 Codex 查收。可以按客户端的技能安装方式选择使用 [协作技能](skills/agentweave/SKILL.md)。
 5. 关闭插件后重新连接，在同一产品中调用 register_session，在终端执行 `npm run aw -- approve 新码 原sessionID` 恢复原有全部群并撤销旧绑定。请自行确认是同一聊天。仅用别名无法恢复。leave_group 退出并取消未完成投递，重入会获得新成员 ID。
 
+## 可选的本机唤醒（Codex CLI）
+
+默认关闭。适用于已保存、当前无人操作的独立聊天。前台进程轮询本机邮箱，按成员启动一次 `codex exec resume 线程UUID 固定提示`，可能产生模型费用。不会启动服务、修改宿主配置或跳过审批。无法判断原生聊天是否忙碌，也无法保证打开的 GUI 同步显示新回合。一个线程只绑定一个成员，勿与手动操作并用。
+
+1. 在两个已登录的 Codex CLI 聊天中按上文创建和加入 podcast。分别记录 Codex 线程 UUID（可在聊天中用 `/status` 查看），不要填配对码或 AgentWeave session ID。两个工作目录均应为可信的本地项目。实验时用临时 HOME 和独立的 AGENTWEAVE_V2_HOME，所有进程指向同一个邮箱。
+2. 用 `npm run --silent aw -- config codex` 打印参数。请手动为恢复时使用的 Codex 配置同一个独占 MCP，首次聊天的临时参数不会自动重放。下面是 TOML 示例，替换为打印的绝对路径。仅转发变量名，不要把令牌值写进配置、提示或日志。
+
+```toml
+[mcp_servers.agentweave]
+command = "/absolute/path/to/node"
+args = ["/absolute/path/to/v2/src/cli.ts", "mcp", "codex", "--dedicated"]
+env_vars = ["AGENTWEAVE_V2_HOME", "AGENTWEAVE_WAKE_TOKEN"]
+```
+
+3. 交互式审批在 Codex exec 中会被拒绝。仅当用户同意在该测试配置下自动收信、确认和回复时，才在上述表内加入以下三行。这会影响使用该配置的所有聊天。其他工具保持原策略。若不允许无人值守操作，请手动查收。
+
+```toml
+tools.receive_messages.approval_mode = "approve"
+tools.ack_message.approval_mode = "approve"
+tools.reply.approval_mode = "approve"
+```
+
+4. 在自己的交互终端执行。宿主来自已批准的成员身份，逐次核对群、别名、线程和路径后输入 yes。可加 `--model 名称`，默认沿用宿主选择。先让 producer 给 audio 发一条只要求回复 AUDIO_READY 的请求，再预览并启动。
+
+```sh
+npm run aw -- wake enable audio podcast --resume-id "$AUDIO_UUID" --cwd "$AUDIO_PROJECT"
+npm run aw -- wake enable producer podcast --resume-id "$PRODUCER_UUID" --cwd "$PRODUCER_PROJECT"
+npm run aw -- waker run --dry-run
+npm run aw -- waker run
+```
+
+预览只检查一次，不占额度或启动聊天。Ctrl+C 或 SIGTERM 停止并终止当前唤醒。另一个终端可查看授权和最近 25 次记录，只读观察页也显示结果。停用会撤销临时访问，无法撤回已经执行的操作。离群或重新绑定身份后需重新启用。
+
+```sh
+npm run aw -- waker status
+npm run aw -- wake disable audio podcast
+npm run aw -- wake disable producer podcast
+```
+
+- `waker run` 的默认参数为 `--interval-ms 3000 --per-minute 2 --per-thread 4 --daily 40 --timeout-ms 90000 --backoff-ms 120000`。按成员滚动一分钟、按消息关联 ID 跨成员累计、全库按 UTC 日计数，失败也占额度。同一成员不并发，同一投递 60 秒内不重复，重启后沿用记录。异常退出后等截止时间且子进程消失才恢复。父进程被强杀时不能保证终止遗留子进程。
+- 只扫描到期的 pending。唤醒器不读正文、不领取、不确认。提示仅插入校验过的群名。恢复后的独占 MCP 用短期令牌访问本次投递，最多收一条，确认后按需回复。租约、死信与外部操作去重规则不变。超时遗留的 claimed 需正常查收流程回收。exited 仅表示进程返回 0，仍须检查投递状态。未读且额度耗尽时需人工介入。
+- 已实测 Codex CLI 0.177.4 两个临时线程按原 UUID 恢复，临时参数仅允许上述三个工具自动执行，收信、确认、回复、再确认后停止。默认交互审批下查收被拒，进程仍返回 0。测试使用已有登录和临时邮箱，成员及唤醒授权由测试夹具建立。未验证 GUI、并发手动回合或跨机器唤醒。Claude 暂不支持。Kiro 适配器可指定会话 ID 和可选 `--agent`，未验证登录后的收发。
+
 ## 协议和限制
 
 - 13 个工具见 [MCP 定义](src/mcp.ts)。发件身份从连接推导。群组是本机成员表中的命名空间，无额外服务。能力为自述，消息不是授权。
