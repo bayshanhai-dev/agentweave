@@ -4,6 +4,8 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
+import { memberName, wakeConfig, type WakeConfig } from "./wake-config.ts";
+
 const id = () => randomUUID();
 export const lease = 60000;
 export const maxAttempts = 5;
@@ -65,9 +67,10 @@ export class Store {
     }
   }
   request(
-    action: "create" | "join" | "register",
+    action: "create" | "join" | "register" | "wake-enable" | "wake-disable",
     room?: string,
     alias?: string,
+    config?: WakeConfig,
   ) {
     return this.tx(() => {
       this.run(
@@ -86,6 +89,25 @@ export class Store {
         alias ?? null,
         this.now() + 300000,
       );
+      if (action === "wake-enable" || action === "wake-disable") {
+        const m = this.one(
+          `SELECT m.id,s.host FROM members m JOIN sessions s ON s.id=m.session
+          WHERE m.room=? AND m.alias=? AND m.active=1`,
+          memberName.parse(room),
+          memberName.parse(alias),
+        );
+        const parsed =
+          action === "wake-enable" ? wakeConfig.parse(config) : null;
+        if (parsed && m.host === "kiro" && !parsed.resumeId)
+          throw Error("Kiro requires an exact --resume-id");
+        this.run("UPDATE approvals SET host=? WHERE code=?", m.host, code);
+        this.run(
+          "INSERT INTO wake_requests VALUES(?,?,?)",
+          code,
+          m.id,
+          parsed ? JSON.stringify(parsed) : null,
+        );
+      }
       return {
         action,
         room,
@@ -104,6 +126,37 @@ export class Store {
         code,
         this.now(),
       );
+      if (a.action === "wake-enable" || a.action === "wake-disable") {
+        if (resume) throw Error("A wake approval cannot rebind a session");
+        const r = this.one(
+          `SELECT r.member,r.config,m.session FROM wake_requests r
+          JOIN members m ON m.id=r.member JOIN sessions s ON s.id=m.session
+          WHERE r.code=? AND m.active=1 AND m.room=? AND m.alias=? AND s.host=?`,
+          code,
+          a.room,
+          a.alias,
+          a.host,
+        );
+        this.clearWake(String(r.member));
+        if (a.action === "wake-enable") {
+          const c = wakeConfig.parse(JSON.parse(String(r.config)));
+          this.run(
+            "INSERT INTO wake_targets(member,host,resume_id,cwd,model,agent) VALUES(?,?,?,?,?,?)",
+            r.member,
+            a.host,
+            c.resumeId ?? null,
+            c.cwd ?? null,
+            c.model ?? null,
+            c.agent ?? null,
+          );
+        }
+        return {
+          session: r.session,
+          action: a.action,
+          room: a.room,
+          alias: a.alias,
+        };
+      }
       const current = this.all(
         "SELECT id FROM sessions WHERE connection=?",
         a.connection,
@@ -116,6 +169,11 @@ export class Store {
           resume,
         );
         if (old.host !== a.host) throw Error("Wrong host");
+        for (const m of this.all(
+          "SELECT id FROM members WHERE session=?",
+          resume,
+        ))
+          this.clearWake(String(m.id));
         this.run("DELETE FROM approvals WHERE connection=?", old.connection);
         this.run(
           "UPDATE sessions SET connection=?,seen=? WHERE id=?",
@@ -181,9 +239,21 @@ export class Store {
       room,
     ).map((r) => ({ alias: r.alias, ...JSON.parse(String(r.profile)) }));
   }
+  private clearWake(member: string) {
+    this.run(
+      "DELETE FROM approvals WHERE code IN (SELECT code FROM wake_requests WHERE member=?)",
+      member,
+    );
+    this.run("DELETE FROM wake_targets WHERE member=?", member);
+    this.run(
+      "UPDATE wakes SET token_hash=NULL WHERE member=? AND finished IS NULL",
+      member,
+    );
+  }
   leave(room: string) {
     return this.tx(() => {
       const recipient = this.me(room);
+      this.clearWake(recipient);
       this.run(
         "UPDATE deliveries SET state='cancelled' WHERE recipient=? AND state IN ('pending','claimed','dead_letter')",
         recipient,

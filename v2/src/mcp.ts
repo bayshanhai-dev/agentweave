@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import type { Store } from "./store.ts";
 
-const name = z.string().regex(/^[\p{L}\p{N}_-]{1,48}$/u);
+import { memberName as name } from "./wake-config.ts";
 const room = { room: name };
 const receipt = {
   ...room,

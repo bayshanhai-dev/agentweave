@@ -103,3 +103,26 @@ test("approval expiry and retry delay are enforced without a daemon", (t) => {
   advance();
   assert.equal(b.receive("podcast")!.generation, 2);
 });
+
+test("wake configuration requires approval and cannot follow a reused alias", (t) => {
+  const { a, b, c } = setup(t);
+  const pending = a.request("wake-enable", "podcast", "audio", {
+    resumeId: "chat-1",
+  });
+  assert.deepEqual(a.all("SELECT * FROM wake_targets"), []);
+  a.approve(pending.code);
+  assert.equal(a.one("SELECT host FROM wake_targets").host, "claude");
+  assert.throws(() => a.approve(pending.code));
+  const stale = a.request("wake-enable", "podcast", "audio", {
+    resumeId: "chat-2",
+  });
+  b.leave("podcast");
+  a.approve(c.request("join", "podcast", "audio").code);
+  assert.throws(() => a.approve(stale.code));
+  assert.deepEqual(a.all("SELECT * FROM wake_targets"), []);
+  assert.throws(() =>
+    a.request("wake-enable", "podcast", "audio", {
+      resumeId: "--trust-all-tools",
+    }),
+  );
+});
