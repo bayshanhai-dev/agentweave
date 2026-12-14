@@ -74,6 +74,10 @@
       white-space: pre-wrap;
       margin: 10px 0;
     }
+    #wakes {
+      max-height: 320px;
+      overflow: auto;
+    }
     @media (max-width: 640px) {
       main {
         display: block;
@@ -93,6 +97,8 @@
       <nav></nav>
       <h2>会话</h2>
       <div id="members"></div>
+      <h2>最近唤醒 · 25 条</h2>
+      <div id="wakes"></div>
     </aside>
     <section>
       <h2>跨产品消息 · 最近 100 条投递</h2>
@@ -109,7 +115,7 @@
       return el;
     }
     function render() {
-      const { members, feed } = snapshot;
+      const { members, feed, wakes } = snapshot;
       const nav = document.querySelector("nav"),
         people = document.querySelector("#members"),
         list = document.querySelector("#feed");
@@ -120,6 +126,7 @@
         "",
         ...members.map((x) => x.room),
         ...feed.map((x) => x.room),
+        ...wakes.map((x) => x.room),
       ])) {
         const button = add(nav, "button", r ? "# " + r : "全部群组");
         button.classList.toggle("active", selected === r);
@@ -128,6 +135,33 @@
           render();
         };
       }
+      const history = document.querySelector("#wakes");
+      history.replaceChildren();
+      const labels = {
+        running: "运行中",
+        exited: "进程正常退出",
+        failed: "失败",
+        unsupported: "暂不支持",
+        interrupted: "中断",
+        timeout: "超时",
+        stopped: "已停止",
+      };
+      for (const w of wakes.filter((w) => !selected || w.room === selected)) {
+        const row = add(history, "article", "");
+        add(row, "b", w.alias + " · " + w.room);
+        add(
+          row,
+          "small",
+          w.host + " · " + new Date(w.started).toLocaleString(),
+        );
+        add(
+          row,
+          "small",
+          (labels[w.outcome] ?? w.outcome) +
+            (w.exit_code === null ? "" : " · 退出码 " + w.exit_code),
+        );
+      }
+      if (!history.children.length) add(history, "small", "暂无唤醒记录");
       for (const m of members.filter((m) => !selected || m.room === selected)) {
         const row = add(people, "article", "");
         add(row, "b", m.alias);
