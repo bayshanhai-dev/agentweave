@@ -4,7 +4,12 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { homedir } from "node:os";
 
-import { memberName, wakeConfig, type WakeConfig } from "./wake-config.ts";
+import {
+  tokenHash,
+  memberName,
+  wakeConfig,
+  type WakeConfig,
+} from "./wake-config.ts";
 
 const id = () => randomUUID();
 export const lease = 60000;
@@ -15,12 +20,16 @@ export class Store {
   connection: string = id();
   host: string;
   now: () => number;
+  readonly wakeHash?: string;
+  private received = false;
   constructor(
     home = process.env.AGENTWEAVE_V2_HOME || join(homedir(), ".agentweave-v2"),
     host = "local",
     now = Date.now,
+    wakeToken?: string,
   ) {
     this.host = host;
+    if (wakeToken) this.wakeHash = tokenHash(wakeToken);
     this.now = now;
     mkdirSync(home, { recursive: true, mode: 0o700 });
     this.db = new DatabaseSync(join(home, "mail.db"));
@@ -208,6 +217,10 @@ export class Store {
     });
   }
   status() {
+    if (this.wakeHash) {
+      const { room, alias } = this.wakeScope();
+      return { registered: true, groups: [{ room, alias }] };
+    }
     const row = this.all(
       "SELECT id FROM sessions WHERE connection=?",
       this.connection,
@@ -223,7 +236,25 @@ export class Store {
         }
       : { registered: false };
   }
+  // A resumed CLI can create a new MCP process. Its temporary grant never
+  // replaces the user's connection or grants access to sibling memberships.
+  private wakeScope(room?: string) {
+    return this.one(
+      `SELECT w.member,w.delivery,d.message,m.room,m.alias
+      FROM wakes w JOIN members m ON m.id=w.member
+      JOIN deliveries d ON d.id=w.delivery AND d.recipient=m.id
+      JOIN wake_targets t ON t.member=m.id AND t.host=w.host
+      WHERE w.token_hash=? AND w.host=? AND w.finished IS NULL AND w.deadline>?
+        AND m.active=1 AND (? IS NULL OR m.room=?)`,
+      this.wakeHash!,
+      this.host,
+      this.now(),
+      room ?? null,
+      room ?? null,
+    );
+  }
   me(room: string) {
+    if (this.wakeHash) return String(this.wakeScope(room).member);
     return this.one(
       "SELECT m.id,m.alias FROM members m JOIN sessions s ON s.id=m.session WHERE s.connection=? AND m.room=? AND m.active=1",
       this.connection,
@@ -275,6 +306,16 @@ export class Store {
   send(room: string, key: string, body: string, to: string[], parent?: string) {
     return this.tx(() => {
       const sender = this.me(room);
+      if (this.wakeHash) {
+        const scope = this.wakeScope(room);
+        if (parent !== scope.message)
+          throw Error("Reply only to the wake delivery");
+        this.one(
+          "SELECT 1 FROM deliveries WHERE id=? AND owner=? AND state='acknowledged'",
+          scope.delivery,
+          this.connection,
+        );
+      }
       const aliases = [...new Set(to)].sort();
       const fingerprint = createHash("sha256")
         .update(JSON.stringify([body, aliases, parent]))
@@ -335,6 +376,14 @@ export class Store {
     });
   }
   due(room?: string) {
+    if (this.wakeHash) {
+      const scope = this.wakeScope(room);
+      return this.all(
+        "SELECT id,generation,room FROM deliveries WHERE id=? AND state='pending' AND available<=?",
+        scope.delivery,
+        this.now(),
+      )[0];
+    }
     return this.all(
       `SELECT d.id,d.generation,d.room FROM deliveries d JOIN members m ON d.recipient=m.id JOIN sessions s ON m.session=s.id
  WHERE s.connection=? AND m.active=1 AND (? IS NULL OR d.room=?) AND d.state IN ('pending','claimed') AND d.available<=? ORDER BY d.rowid LIMIT 1`,
@@ -346,16 +395,17 @@ export class Store {
   }
   receive(room: string) {
     this.me(room);
-    if (!this.due(room)) return null;
+    if (this.received || !this.due(room)) return null;
     return this.tx(() => {
       const recipient = this.me(room),
         now = this.now();
-      this.run(
-        "UPDATE deliveries SET state='dead_letter' WHERE recipient=? AND state='claimed' AND available<=? AND attempts>=?",
-        recipient,
-        now,
-        maxAttempts,
-      );
+      if (!this.wakeHash)
+        this.run(
+          "UPDATE deliveries SET state='dead_letter' WHERE recipient=? AND state='claimed' AND available<=? AND attempts>=?",
+          recipient,
+          now,
+          maxAttempts,
+        );
       const d = this.due(room);
       if (!d) return null;
       this.run(
@@ -364,6 +414,7 @@ export class Store {
         now + lease,
         d.id,
       );
+      if (this.wakeHash) this.received = true;
       return this.one(
         `SELECT d.id AS delivery,d.generation,d.available AS expires,d.room,m.id AS message,m.correlation,m.parent,m.body,a.alias AS sender FROM deliveries d JOIN messages m ON m.id=d.message JOIN members a ON a.id=m.sender WHERE d.id=?`,
         d.id,

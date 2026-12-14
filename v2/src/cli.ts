@@ -13,7 +13,9 @@ async function main() {
       );
     const channel = flags.includes("--claude-channel");
     if (channel && arg !== "claude") throw Error("Claude only");
-    return serve(new Store(undefined, arg), channel);
+    const token = process.env.AGENTWEAVE_WAKE_TOKEN;
+    delete process.env.AGENTWEAVE_WAKE_TOKEN;
+    return serve(new Store(undefined, arg, Date.now, token), channel && !token);
   }
   if (command === "config") {
     const args = [process.argv[1], "mcp", arg ?? "codex", "--dedicated"];
@@ -23,7 +25,7 @@ async function main() {
   if (command === "dashboard")
     return console.log((await dashboard(new Store())).url);
   if (command === "approve" || command === "wake") {
-    if (!process.stdin.isTTY)
+    if (!process.stdin.isTTY || process.env.AGENTWEAVE_WAKE_TOKEN)
       throw Error("Approve from an interactive user terminal");
     const store = new Store();
     let code = arg;

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isAbsolute } from "node:path";
 import { z } from "zod";
 
@@ -16,3 +17,7 @@ export const wakeConfig = z
   })
   .refine((c) => c.resumeId || c.cwd, "Provide --resume-id or --cwd");
 export type WakeConfig = z.infer<typeof wakeConfig>;
+
+export function tokenHash(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
