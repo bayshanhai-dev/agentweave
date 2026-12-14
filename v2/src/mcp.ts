@@ -4,7 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import type { Store } from "./store.ts";
 
-const name = z.string().regex(/^[\p{L}\p{N}_-]{1,48}$/u);
+import { memberName as name } from "./wake-config.ts";
 const room = { room: name };
 const receipt = {
   ...room,
@@ -31,6 +31,17 @@ export async function serve(store: Store, channel: boolean) {
     schema: S,
     fn: (args: z.infer<z.ZodObject<S>>, signal: AbortSignal) => unknown,
   ) {
+    if (
+      store.wakeHash &&
+      ![
+        "get_session",
+        "receive_messages",
+        "ack_message",
+        "release_message",
+        "reply",
+      ].includes(name)
+    )
+      return;
     const input = z.strictObject(schema);
     server.registerTool<z.ZodRawShape, z.ZodObject>(
       name,
@@ -134,7 +145,7 @@ export async function serve(store: Store, channel: boolean) {
   await server.connect(new StdioServerTransport());
   const heartbeat = setInterval(() => {
     try {
-      if (store.status().registered)
+      if (!store.wakeHash && store.status().registered)
         store.run(
           "UPDATE sessions SET seen=? WHERE connection=?",
           Date.now(),

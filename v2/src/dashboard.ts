@@ -1,3 +1,4 @@
+import { recentWakes } from "./waker.ts";
 import { once } from "node:events";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
@@ -44,6 +45,7 @@ export async function dashboard(s: Store) {
       res.setHeader("Content-Type", "application/json");
       res.end(
         JSON.stringify({
+          wakes: recentWakes(s),
           members: s.all(
             "SELECT m.room,m.alias,m.profile,s.host,s.seen FROM members m JOIN sessions s ON m.session=s.id WHERE m.active=1 ORDER BY room,alias",
           ),

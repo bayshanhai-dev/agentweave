@@ -30,3 +30,24 @@ CREATE TABLE IF NOT EXISTS deliveries(
  FOREIGN KEY(room,recipient) REFERENCES members(room,id)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS inbox ON deliveries(recipient,state,available);
+
+CREATE TABLE IF NOT EXISTS wake_requests(
+ code TEXT PRIMARY KEY REFERENCES approvals ON DELETE CASCADE,
+ member TEXT NOT NULL REFERENCES members, config TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS wake_targets(
+ member TEXT PRIMARY KEY REFERENCES members, host TEXT NOT NULL,
+ resume_id TEXT, cwd TEXT, model TEXT, agent TEXT
+) STRICT;
+CREATE TABLE IF NOT EXISTS wakes(
+ id TEXT PRIMARY KEY, member TEXT NOT NULL REFERENCES members,
+ delivery TEXT NOT NULL REFERENCES deliveries, host TEXT NOT NULL,
+ correlation TEXT NOT NULL, started INTEGER NOT NULL, deadline INTEGER NOT NULL,
+ finished INTEGER, outcome TEXT NOT NULL, exit_code INTEGER,
+ token_hash TEXT UNIQUE, child_pid INTEGER
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS active_wake ON wakes(member) WHERE finished IS NULL;
+CREATE INDEX IF NOT EXISTS wake_history ON wakes(member,started);
+CREATE INDEX IF NOT EXISTS wake_delivery ON wakes(delivery,started);
+CREATE INDEX IF NOT EXISTS wake_thread ON wakes(correlation);
+CREATE INDEX IF NOT EXISTS wake_daily ON wakes(started);
