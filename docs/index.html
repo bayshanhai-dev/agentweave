@@ -1,156 +1,434 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="One Person. An Entire AI Team. Give your AI team a goal — agents collaborate, review each other's work, and bring you in when decisions matter.">
-  <meta name="theme-color" content="#070912" media="(prefers-color-scheme: dark)"><title>AgentWeave — One Person. An Entire AI Team.</title>
-  <style>
-    :root{color-scheme:dark;--bg:#08110f;--surface:#0d1916;--surface2:#12231e;--ink:#f4f1e8;--muted:#a9bbb4;--line:#29433a;--mint:#82f0c1;--amber:#ffc36b;--max:75rem;--radius:1rem;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:6rem}body{margin:0;min-width:320px;color:var(--ink);background:var(--bg)}body:before{position:fixed;inset:0;z-index:-1;content:"";background:radial-gradient(circle at 85% 3%,#174b3c 0,transparent 31rem),radial-gradient(circle at 0 42%,#102e27 0,transparent 25rem)}a{color:inherit}button{font:inherit}.wrap{width:min(calc(100% - 2rem),var(--max));margin-inline:auto}
-    .skip{position:fixed;top:-5rem;left:1rem;z-index:100;padding:.75rem 1rem;border-radius:.45rem;color:var(--bg);background:var(--amber);font-weight:800}.skip:focus{top:1rem}.site-header{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:#08110ff0;backdrop-filter:blur(18px)}.nav-shell{display:flex;min-height:4.75rem;align-items:center;justify-content:space-between;gap:1rem}.brand{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;font-weight:850;letter-spacing:-.035em}.brand svg{width:1.45rem;color:var(--mint)}.nav-links{display:flex;align-items:center;gap:clamp(.8rem,2.5vw,1.7rem)}.nav-links a{color:var(--muted);font-size:.88rem;text-decoration:none}.nav-links a:hover{color:var(--ink)}.nav-links .repo-link{padding:.62rem .9rem;border:1px solid var(--line);border-radius:999px;color:var(--ink)}.menu-toggle{display:none;min-width:2.75rem;min-height:2.75rem;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:.55rem;color:var(--ink);background:var(--surface);cursor:pointer}.menu-toggle svg{width:1.25rem}
-    .hero{display:grid;grid-template-columns:minmax(0,54rem);gap:clamp(2.5rem,7vw,6.5rem);align-items:center;min-height:calc(100svh - 4.75rem);padding-block:clamp(4rem,9vw,8rem)}.eyebrow{margin:0 0 1.15rem;color:var(--mint);font:800 .75rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}.status{display:inline-block;margin-left:.5rem;padding:.22rem .5rem;border:1px solid #8d6832;border-radius:999px;color:var(--amber);letter-spacing:.04em}h1,h2,h3{text-wrap:balance}h1{max-width:11ch;margin:0;font-size:clamp(3.3rem,8.5vw,7.6rem);line-height:.87;letter-spacing:-.078em}.lead{max-width:41rem;margin:1.8rem 0 0;color:var(--muted);font-size:clamp(1.05rem,1.8vw,1.25rem);line-height:1.7}.zh{display:block;margin-top:.45em;color:#d2ddd9;font-size:.9em}.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}.button{display:inline-flex;min-height:3rem;align-items:center;justify-content:center;gap:.45rem;padding:0 1.1rem;border:1px solid var(--line);border-radius:.55rem;text-decoration:none;font-weight:800;transition:transform .18s ease,border-color .18s ease}.button:hover{transform:translateY(-2px);border-color:var(--mint)}.button.primary{border-color:var(--mint);color:var(--bg);background:var(--mint)}
-    .trace-card{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:#050a09;box-shadow:0 2.5rem 6rem #0008}.trace-head{display:flex;align-items:center;gap:.4rem;padding:.9rem 1rem;border-bottom:1px solid #1c2925;color:#7d9089;font:.72rem ui-monospace,monospace}.trace-head i{width:.48rem;height:.48rem;border-radius:50%;background:#355149}.trace-head span{margin-left:auto}.trace-card pre{overflow:auto;margin:0;padding:clamp(1rem,3vw,1.5rem);color:#bed0ca;font:500 clamp(.7rem,1.2vw,.82rem)/1.95 ui-monospace,SFMono-Regular,Consolas,monospace}.agent{color:var(--mint)}.metric{color:var(--amber)}
-    .proof{border-block:1px solid var(--line);background:#0d1916bf}.proof-inner{display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:stretch}.proof-item{display:flex;min-height:7rem;flex-direction:column;justify-content:center;padding:1.3rem;border-left:1px solid var(--line)}.proof-item:first-child{border-left:0}.proof-label{color:var(--mint);font:800 .72rem ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.proof-item strong{margin-top:.45rem;font-size:1.05rem}.proof-item span:last-child{margin-top:.25rem;color:var(--muted);font-size:.82rem}
-    section{padding-block:clamp(4.5rem,9vw,7.5rem)}.section-head{display:grid;grid-template-columns:.9fr 1.1fr;gap:2rem;align-items:end;margin-bottom:3rem}.section-head h2,.closing h2{max-width:13ch;margin:0;font-size:clamp(2.4rem,5.6vw,4.8rem);line-height:.96;letter-spacing:-.06em}.section-head p{max-width:42rem;margin:0;color:var(--muted);line-height:1.75}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.feature{min-height:18rem;padding:1.5rem;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,var(--surface2),var(--surface))}.feature-number{color:var(--mint);font:800 .78rem ui-monospace,monospace}.feature h3{margin:4.5rem 0 .7rem;font-size:1.45rem;letter-spacing:-.03em}.feature p{margin:0;color:var(--muted);line-height:1.6}
-    .flow-list{display:grid;grid-template-columns:repeat(7,1fr);margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);list-style:none;overflow:hidden}.flow-list li{position:relative;min-height:14rem;padding:1.25rem 1rem;border-right:1px solid var(--line)}.flow-list li:last-child{border-right:0}.flow-list li:after{position:absolute;right:-.5rem;top:2rem;z-index:2;width:.85rem;height:.85rem;border-top:1px solid var(--mint);border-right:1px solid var(--mint);background:var(--surface);content:"";transform:rotate(45deg)}.flow-list li:last-child:after{display:none}.flow-list b{color:var(--mint);font:800 .72rem ui-monospace,monospace;letter-spacing:.08em}.flow-list h3{margin:3.8rem 0 .55rem;font-size:1rem}.flow-list p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.5}
-    .runtime-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:1rem}.runtime-card{padding:clamp(1.5rem,4vw,2.5rem);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}.runtime-card:first-child{grid-row:span 2;background:linear-gradient(145deg,#14372d,var(--surface))}.icon{width:2.2rem;height:2.2rem;color:var(--mint)}.runtime-card h3{margin:3rem 0 .7rem;font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.04em}.runtime-card p{max-width:40rem;margin:0;color:var(--muted);line-height:1.65}.requirements{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.requirement{padding:clamp(1.5rem,4vw,2.4rem);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}.requirement.recommended{border-color:#4c7667;background:linear-gradient(145deg,#153229,var(--surface))}.requirement h3{margin:.35rem 0 1.5rem;font-size:1.65rem}.requirement ul{display:grid;gap:.8rem;margin:0;padding:0;list-style:none}.requirement li{display:flex;gap:.7rem;color:var(--muted)}.requirement li:before{flex:0 0 auto;color:var(--mint);content:"✓";font-weight:900}
-    .closing{display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:end;margin-block:1rem 5rem;padding:clamp(2rem,6vw,4.5rem);border:1px solid #4d7868;border-radius:var(--radius);background:linear-gradient(120deg,#153a2f,#0d1916 70%)}.closing p{max-width:39rem;margin:1.2rem 0 0;color:var(--muted);line-height:1.7}.closing .actions{margin:0}footer{display:grid;grid-template-columns:1fr auto auto;gap:2rem;align-items:center;padding-block:2.3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem}footer p{margin:0}footer a{color:var(--ink)}:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
-    @media(max-width:900px){.hero,.section-head,.runtime-grid{grid-template-columns:1fr}.hero{min-height:auto}.proof-inner{grid-template-columns:1fr 1fr}.proof-item:nth-child(3){border-left:0;border-top:1px solid var(--line)}.proof-item:nth-child(4){border-top:1px solid var(--line)}.flow-list{grid-template-columns:repeat(2,1fr)}.flow-list li,.flow-list li:last-child{min-height:10rem;border:0;border-bottom:1px solid var(--line)}.flow-list li:nth-child(odd){border-right:1px solid var(--line)}.flow-list li:last-child{border-bottom:0}.flow-list li:after{display:none}.flow-list h3{margin-top:2rem}.runtime-card:first-child{grid-row:auto}}
-    @media(max-width:700px){.menu-toggle{display:inline-flex}.nav-shell{position:relative}.nav-links{position:absolute;top:calc(100% + 1px);right:0;left:0;display:none;padding:1rem;border:1px solid var(--line);border-top:0;border-radius:0 0 .75rem .75rem;background:#0a1512;box-shadow:0 1.25rem 2rem #0008}.nav-links.is-open{display:grid}.nav-links a{padding:.75rem;font-size:1rem}.nav-links .repo-link{border-radius:.5rem;text-align:center}.feature-grid,.requirements,.closing{grid-template-columns:1fr}.feature{min-height:14rem}.feature h3{margin-top:2.75rem}.closing .actions{margin-top:0}footer{grid-template-columns:1fr;gap:.75rem}}
-    @media(max-width:440px){h1{font-size:3.4rem}.actions{display:grid}.button{width:100%}.proof-inner,.flow-list{grid-template-columns:1fr}.proof-item,.proof-item:nth-child(3){border:0;border-top:1px solid var(--line)}.proof-item:first-child{border-top:0}.flow-list li:nth-child(odd){border-right:0}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-  </style>
-  <style>
-    /* Developer-tooling visual system */
-    :root{--bg:#070912;--surface:#0e1220;--surface2:#141a2d;--ink:#f6f7ff;--muted:#aeb7cd;--line:#35415f;--mint:#55ddf6;--amber:#bfc3ff;--indigo:#7c83ff;--cyan:#55ddf6}
-    html{overflow-x:clip}body{overflow-x:hidden;background:#070912;background-image:radial-gradient(circle at 78% -8%,#414bbf3d 0,transparent 31rem),radial-gradient(circle at 4% 38%,#08799524 0,transparent 27rem),linear-gradient(180deg,#090b16 0,#070912 60%)}
-    body:before{inset:-15%;background-image:linear-gradient(#7c83ff0b 1px,transparent 1px),linear-gradient(90deg,#55ddf608 1px,transparent 1px);background-size:4rem 4rem;mask-image:linear-gradient(to bottom,#000 0,transparent 72%);animation:grid-drift 24s linear infinite;pointer-events:none}
-    .site-header{border-color:#313955;background:#080b16d9}.brand svg,.icon{color:var(--cyan)}
-    .hero>* ,.section-head>* ,.runtime-grid>* ,.requirements>* ,.closing>* ,.proof-item,.feature,.runtime-card,.requirement{min-width:0}
-    .nav-links a{border-radius:.35rem}.nav-links a:hover{color:#fff;text-shadow:0 0 1.4rem #55ddf688}.nav-links .repo-link{border-color:#3a4566;background:#151a2ab8}.nav-links .repo-link:hover{border-color:var(--cyan);background:#1b2440}
-    .menu-toggle{border-color:#3a4566;background:#111625}.locale-control{display:inline-flex;padding:.2rem;border:1px solid #3a4566;border-radius:999px;background:#0c1120}.locale-control button{min-height:2rem;padding:.2rem .65rem;border:0;border-radius:999px;color:var(--muted);background:transparent;cursor:pointer;font-size:.78rem;font-weight:800}.locale-control button[aria-pressed="true"]{color:#080a13;background:var(--cyan)}.eyebrow,.proof-label,.feature-number,.flow-list b{color:var(--cyan)}.status{border-color:#555db0;color:#c6caff;background:#7c83ff14}
-    .button{border-color:#3a4566;background:#111625a6;box-shadow:inset 0 1px #ffffff0a}.button:hover{border-color:var(--cyan);background:#18213a;box-shadow:0 0 0 1px #55ddf62c,0 .7rem 2rem #0005}.button.primary{border-color:#8d93ff;color:#080a13;background:linear-gradient(135deg,#b9bdff,#55ddf6);box-shadow:0 .7rem 2.2rem #5966ff35}.button.primary:hover{border-color:#d8daff;background:linear-gradient(135deg,#d3d5ff,#7ce8fa)}
-    .trace-card{border-color:#35405f;background:#080b15cc;box-shadow:0 2.5rem 6rem #0009,0 0 0 1px #7982ff12;backdrop-filter:blur(18px)}.trace-head{border-color:#252d44;color:#98a3bc;background:#10152699}.trace-head i{background:#465170}.trace-head i:first-child{background:var(--indigo)}.trace-card pre{color:#c8d2e8}.agent{color:var(--cyan)}.metric{color:#bdc1ff}
-    .proof{border-color:#29324b;background:#0c1020b8;backdrop-filter:blur(16px)}.proof-item{border-color:#29324b}
-    .feature,.runtime-card,.requirement{border-color:#35415f;background:linear-gradient(145deg,#151b2dcc,#0d1220b8);box-shadow:inset 0 1px #ffffff0b,0 1rem 3rem #0002;backdrop-filter:blur(12px);transition:border-color .18s ease,background-color .18s ease}.feature:hover,.runtime-card:hover,.requirement:hover{border-color:#596b98;background:linear-gradient(145deg,#19213acc,#101626c7)}
-    .flow-list{border-color:#2b3551;background:#0e1322bd;box-shadow:inset 0 1px #ffffff0a;backdrop-filter:blur(12px)}.flow-list li{border-color:#29324b}.flow-list li:after{border-color:var(--cyan);background:#0e1322}
-    .runtime-card:first-child,.requirement.recommended{border-color:#4f5da0;background:linear-gradient(145deg,#202859d9,#101526c7)}.closing{border-color:#5866b8;background:linear-gradient(120deg,#252c63d9,#10182ad9 58%,#0c2731c9);box-shadow:0 1.5rem 4rem #0004;backdrop-filter:blur(14px)}
-    :focus-visible{outline:3px solid var(--cyan);outline-offset:4px}.skip{color:#070912;background:var(--cyan)}
-    footer a:hover,.brand:hover{color:var(--cyan)}
-    p,h1,h2,h3,a{overflow-wrap:anywhere}.trace-card pre{max-width:100%;overscroll-behavior-inline:contain}
-    @keyframes grid-drift{to{transform:translate3d(4rem,4rem,0)}}
-    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.site-header,.trace-card,.proof,.feature,.runtime-card,.requirement,.flow-list,.closing{background-color:#101526}}
-    @media(max-width:1080px){.flow-list{grid-template-columns:repeat(4,1fr)}.flow-list li,.flow-list li:last-child{min-height:11rem;border:0;border-right:1px solid #29324b;border-bottom:1px solid #29324b}.flow-list li:nth-child(4n){border-right:0}.flow-list li:nth-last-child(-n+3){border-bottom:0}.flow-list li:after{display:none}.flow-list h3{margin-top:2.4rem}}
-    @media(max-width:900px){.flow-list{grid-template-columns:repeat(2,1fr)}.flow-list li:nth-child(odd){border-right:1px solid #29324b}.flow-list li:nth-child(even){border-right:0}.flow-list li:nth-last-child(-n+3){border-bottom:1px solid #29324b}.flow-list li:last-child{border-bottom:0}}
-    @media(max-width:700px){.nav-shell{flex-wrap:wrap}.locale-control{margin-left:auto}.nav-links{right:-1rem;left:-1rem;max-height:calc(100vh - 4.75rem);max-height:calc(100dvh - 4.75rem);overflow-y:auto;border-color:#313955;background:#0b0f1df5}.hero{padding-block:3.5rem}.trace-card{max-width:100%}}
-    @media(max-width:440px){h1{font-size:clamp(2.85rem,15vw,3.4rem)}.wrap{width:min(calc(100% - 1.25rem),var(--max))}.trace-card pre{font-size:.66rem}.proof-item{min-height:6rem}.closing{margin-inline:.625rem}.flow-list{grid-template-columns:1fr}.flow-list li,.flow-list li:nth-child(odd),.flow-list li:nth-child(even){border-right:0;border-bottom:1px solid #29324b}.flow-list li:last-child{border-bottom:0}}
-    @media(prefers-reduced-motion:reduce){body:before{animation:none}.button:hover{transform:none}.feature,.runtime-card,.requirement{transition:none}}
-    @media(forced-colors:active){.button.primary,.status{border:2px solid ButtonText}.trace-card,.feature,.runtime-card,.requirement,.flow-list,.closing{border-color:CanvasText}:focus-visible{outline-color:Highlight}}
-  </style>
-<style>
-.shot-band{padding-top:clamp(2rem,5vw,3.5rem)}.flash-band{padding-top:clamp(2rem,5vw,3.5rem)}.flash-row{display:flex;gap:1.25rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.5rem .25rem 1.25rem;scrollbar-width:thin}.flash-card{flex:0 0 min(540px,86vw);scroll-snap-align:start;margin:0}.flash-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left}.flash-card figcaption{padding:.9rem .25rem 0}.flash-card h3{margin:0 0 .35rem;font-size:1.02rem}.flash-card p{margin:0;color:var(--muted,#98a3bc);font-size:.92rem;line-height:1.55}.flash-hint{color:var(--muted,#98a3bc);font-size:.82rem;margin:.25rem 0 0}@media (prefers-reduced-motion: reduce){.flash-row{scroll-behavior:auto}}
-.shot{margin:0}
-.shot-frame{overflow:hidden;border:1px solid #35405f;border-radius:var(--radius);background:#080b15;box-shadow:0 2.5rem 6rem #0009,0 0 0 1px #7982ff12}
-.shot-bar{display:flex;align-items:center;gap:.4rem;padding:.7rem 1rem;border-bottom:1px solid #252d44;color:#98a3bc;background:#10152699;font:.72rem ui-monospace,SFMono-Regular,Consolas,monospace}
-.shot-bar i{width:.55rem;height:.55rem;border-radius:50%;background:#465170}
-.shot-bar i:first-child{background:var(--indigo)}
-.shot-bar span{margin-left:.5rem}
-.shot img{display:block;width:100%;height:auto}
-.shot figcaption{margin-top:1rem;color:var(--muted);text-align:center;font-size:.95rem}
-</style>
-</head>
-<style>
-.cap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
-.cap-grid .feature{min-height:15rem}
-.vision-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-.vision-card{padding:1.5rem;border:1px dashed #4a587f;border-radius:var(--radius);background:#0b0f1d99}
-.vision-card h3{margin:.6rem 0 .7rem;font-size:1.3rem;letter-spacing:-.03em}
-.vision-card p{margin:0;color:var(--muted);line-height:1.6}
-.vision-badge{display:inline-block;padding:.22rem .6rem;border:1px solid #555db0;border-radius:999px;color:#c6caff;font:800 .7rem ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
-@media(max-width:900px){.cap-grid,.vision-grid{grid-template-columns:1fr}}
-.case{padding:clamp(1.5rem,4vw,2.5rem);border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,var(--surface2),var(--surface));margin-bottom:1rem}
-.case h3{margin:.4rem 0 1.4rem;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.04em}
-.case-rows{display:grid;gap:1.1rem}
-.case-row{display:grid;grid-template-columns:11rem 1fr;gap:1rem}
-.case-row b{color:var(--cyan);font:800 .72rem ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;padding-top:.25rem}
-.case-row p{margin:0;color:var(--muted);line-height:1.65;max-width:46rem}
-.ba{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
-.ba-head,.ba-row{display:grid;grid-template-columns:1fr 1fr}
-.ba-head div{padding:1rem 1.5rem;font:800 .75rem ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);background:#10152699;border-bottom:1px solid var(--line)}
-.ba-head div:last-child{color:#080a13;background:linear-gradient(135deg,#b9bdff,#55ddf6)}
-.ba-row div{padding:1.1rem 1.5rem;line-height:1.55;border-bottom:1px solid #29324b;color:var(--muted)}
-.ba-row div:last-child{color:var(--ink);border-left:1px solid #29324b}
-.ba-row:last-child div{border-bottom:0}
-.shot-band{padding:1rem 0 2rem}
-.case-links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.4rem}
-@media(max-width:700px){.case-row{grid-template-columns:1fr}.ba-head,.ba-row{grid-template-columns:1fr}.ba-row div:last-child{border-left:0}}
-</style>
-</head><body>
-  <a class="skip" href="#main" data-i18n="skip.content">Skip to content</a>
-  <header class="site-header"><div class="wrap nav-shell">
-    <a class="brand" href="#main" aria-label="AgentWeave home" data-i18n-aria-label="brand.home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17h4V8H3v9Zm7 4h4V3h-4v18Zm7-4h4V7h-4v10Z"/></svg>AgentWeave</a>
-    <div class="locale-control" role="group" aria-label="Language" data-i18n-aria-label="locale.label"><button type="button" data-locale="en" aria-pressed="true" data-i18n="locale.en">English</button><button type="button" data-locale="zh-Hans" aria-pressed="false" data-i18n="locale.zh">Simplified Chinese</button></div>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation" data-i18n-aria-label="nav.open"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></svg></button>
-    <nav id="primary-nav" class="nav-links" aria-label="Primary navigation" data-i18n-aria-label="nav.label"><a href="#capabilities" data-i18n="nav.capabilities">Capabilities</a><a href="#cases" data-i18n="nav.cases">Cases</a><a href="#how" data-i18n="nav.flow">Flow</a><a href="#vision" data-i18n="nav.vision">Vision</a><a class="repo-link" href="https://github.com/bayshanhai-dev/agentweave" data-i18n="nav.repository">View repository ↗</a></nav>
-  </div></header>
-  <main id="main">
-    <div class="wrap hero">
-      <div><p class="eyebrow"><span>Open source · Apache 2.0</span> <span class="status" data-i18n="hero.status">Developer preview</span></p><h1 data-i18n="hero.title">One Person. An Entire AI Team.</h1><p class="lead" data-i18n="hero.lead">Give your AI team a goal. Let agents collaborate, review each other&#8217;s work, and bring you in when decisions matter.</p><div class="actions"><a class="button primary" href="https://github.com/bayshanhai-dev/agentweave"><span data-i18n="hero.github">Explore on GitHub</span> <span aria-hidden="true">↗</span></a><a class="button" href="#cases" data-i18n="hero.how">See real deliveries</a></div></div>
-    </div>
-    <section id="capabilities" aria-labelledby="cap-title"><div class="wrap"><div class="section-head"><h2 id="cap-title" data-i18n="cap.title">Everything you need to run an AI team.</h2><p data-i18n="cap.body">Four capabilities, all shipped and running today. Give the team a goal — this is what it does with it.</p></div><div class="cap-grid">
-      <article class="feature"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12.5"/><path d="M13.5 3.5L17 7l-3.5 3.5"/><path d="M20 17H7.5"/><path d="M10.5 13.5L7 17l3.5 3.5"/></svg><span class="feature-number" data-i18n="cap.models.label">01 / Model configuration</span><h3 data-i18n="cap.models.title">Staff each role with the AI model that fits its responsibilities.</h3><p data-i18n="cap.models.body">Per-role provider routing: Codex or Claude Code for the hardest turns, Kiro, and local models via Ollama for research and review — with every agent&#8217;s usage accounted separately.</p></article>
-      <article class="feature"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"/><path d="M3 21v-5h5"/></svg><span class="feature-number" data-i18n="cap.coord.label">02 / Dynamic coordination</span><h3 data-i18n="cap.coord.title">Agents figure out how to collaborate as work evolves.</h3><p data-i18n="cap.coord.body">The collaboration protocol is fixed and explicit — propose, critique, synthesize, decompose, execute, review, approve. What emerges is the work itself: the tasks and their dependencies are generated during the run, not pre-wired into a workflow.</p></article>
-      <article class="feature"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h8"/><path d="M4 12h8"/><path d="M4 18h8"/><path d="M15.5 6.5l2 2 3.5-4"/><path d="M15.5 17.5l2 2 3.5-4"/></svg><span class="feature-number" data-i18n="cap.review.label">03 / Independent review</span><h3 data-i18n="cap.review.title">AI teammates challenge and improve each other&#8217;s work.</h3><p data-i18n="cap.review.body">Reviewer agents check every artifact against its acceptance criteria, and a deterministic quality gate rejects placeholders and unfinished work before it reaches you.</p></article>
-      <article class="feature"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8v5.4c0 4.6-3 7.7-7 9.3-4-1.6-7-4.7-7-9.3V5.8z"/><path d="M9 11.6l2.2 2.2 4-4.2"/></svg><span class="feature-number" data-i18n="cap.checkpoints.label">04 / Human checkpoints</span><h3 data-i18n="cap.checkpoints.title">Stay in control without micromanaging.</h3><p data-i18n="cap.checkpoints.body">Approve the plan, steer mid-run, or stop everything with one action — you are the final acceptance authority. Work is durable and resumable, so a checkpoint can last minutes or days.</p></article>
-    </div></section>
-    <section id="cases" aria-labelledby="cases-title"><div class="wrap"><div class="section-head"><h2 id="cases-title" data-i18n="cases.title">Real goals. Real deliveries.</h2><p data-i18n="cases.body">Not staged demos — the founder&#8217;s own work. AgentWeave is built with AgentWeave, and so is his podcast.</p></div>
-      <article class="case"><p class="eyebrow" data-i18n="case1.eyebrow">Case 01 · Software</p><h3 data-i18n="case1.title">A feature, built by the team end to end.</h3><div class="case-rows">
-        <div class="case-row"><b data-i18n="case.goalLabel">The goal</b><p data-i18n="case1.goal">A single-page Pomodoro focus timer web app: a large, clear countdown with 25-minute focus sessions and 5-minute breaks, start/pause/reset controls, automatic focus/break switching, a completed-session counter, and daily history kept in the browser — with automated tests and a README.</p></div>
-        <div class="case-row"><b data-i18n="case.teamLabel">What the team did</b><p data-i18n="case1.team">Six agents — PM, PE, frontend, backend, devops, QA — proposed approaches independently, critiqued each other, and synthesized one plan. The plan became 20 tasks, executed in parallel and validated by an automated test suite: 770,485 tokens, accounted per agent.</p></div>
-        <div class="case-row"><b data-i18n="case.humanLabel">Where the human stepped in</b><p data-i18n="case1.human">Approved the plan before execution, and accepted the delivery at the final gate. Nothing counted as shipped until a person judged it.</p></div>
-      </div><p class="case-links"><a class="button primary" href="examples/pomodoro/"><span data-i18n="case1.demo">Try the deliverable — live demo</span> <span aria-hidden="true">↗</span></a><a class="button" href="https://github.com/bayshanhai-dev/agentweave/tree/main/examples/pomodoro-focus-timer"><span data-i18n="case1.source">Source, tests &amp; provenance</span> <span aria-hidden="true">↗</span></a></p></article>
-    </div>
-    <aside id="proof" class="proof" aria-label="Approved proof values"><div class="wrap proof-inner"><div class="proof-item"><span class="proof-label" data-i18n="proof.briefLabel">Brief</span><strong data-i18n="proof.brief">1-sentence brief</strong></div><div class="proof-item"><span class="proof-label" data-i18n="proof.deliveryLabel">Delivery</span><strong data-i18n="proof.delivery">20 tasks completed</strong></div><div class="proof-item"><span class="proof-label" data-i18n="proof.qualityLabel">Quality</span><strong data-i18n="proof.quality">46 automated tests passing</strong></div><div class="proof-item"><span class="proof-label" data-i18n="proof.trackingLabel">Tracking</span><strong data-i18n="proof.tracking">770,485 tokens tracked per agent</strong></div></div></aside>
-    <section class="flash-band" aria-labelledby="flash-title"><div class="wrap"><div class="section-head"><h2 id="flash-title" data-i18n="flash.title">One live run, four capabilities.</h2><p data-i18n="flash.body">Every frame below was captured during real runs on the current build — a Pomodoro focus timer, built end to end by a team like the one on this page. Scroll sideways.</p></div><div class="flash-row"><figure class="flash-card"><div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span data-i18n="flash.c1.kicker">01 / Model configuration</span></div><img src="images/feature-models.jpg" alt="" data-i18n-aria-label="flash.c1.alt" loading="lazy"></div><figcaption><h3 data-i18n="flash.c1.title">Each role runs the model that fits its job</h3><p data-i18n="flash.c1.caption">One default engine for the whole team, then per-role overrides right in the create form: planning and implementation on Codex, QA and DevOps on a local model — Ollama, Llama 3.1 8B. Usage is accounted per model.</p></figcaption></figure><figure class="flash-card"><div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span data-i18n="flash.c2.kicker">02 / Dynamic coordination</span></div><img src="images/feature-coordination.jpg" alt="" data-i18n-aria-label="flash.c2.alt" loading="lazy"></div><figcaption><h3 data-i18n="flash.c2.title">The team argues before it builds</h3><p data-i18n="flash.c2.caption">Backend and Frontend write independent proposals, QA challenges them, and the PM synthesizes one plan. The task graph is generated from that discussion at runtime — it is not a fixed pipeline.</p></figcaption></figure><figure class="flash-card"><div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span data-i18n="flash.c3.kicker">03 / Independent review</span></div><img src="images/feature-board.jpg" alt="" data-i18n-aria-label="flash.c3.alt" loading="lazy"></div><figcaption><h3 data-i18n="flash.c3.title">Reviewed by a different model than the one that built it</h3><p data-i18n="flash.c3.caption">Work crosses the board through five lanes that are always visible — Backlog, To Do, In Progress, Review, Done. Review is done by a different role on a different model, and failed checks send work back with reasons.</p></figcaption></figure><figure class="flash-card"><div class="shot-frame"><div class="shot-bar"><i></i><i></i><i></i><span data-i18n="flash.c4.kicker">04 / Human checkpoints</span></div><img src="images/feature-checkpoint.jpg" alt="" data-i18n-aria-label="flash.c4.alt" loading="lazy"></div><figcaption><h3 data-i18n="flash.c4.title">The human stays the final sign-off</h3><p data-i18n="flash.c4.caption">Execution pauses at approval gates and waits. Plans, risky steps, and final completion all need the operator's decision before anything proceeds — the run does not ship itself.</p></figcaption></figure></div><p class="flash-hint" data-i18n="flash.hint">Tip: the gallery scrolls horizontally.</p></div></section>
-    <div class="wrap"><article class="case"><p class="eyebrow" data-i18n="case2.eyebrow">Case 02 · Content — beyond code</p><h3 data-i18n="case2.title">A podcast episode, produced by the same team.</h3><div class="case-rows">
-        <div class="case-row"><b data-i18n="case.goalLabel">The goal</b><p data-i18n="case2.goal">Produce an episode of the Mirror 122° podcast — &#8220;How I Use Muse&#8221; — as a complete pre-production package.</p></div>
-        <div class="case-row"><b data-i18n="case.teamLabel">What the team did</b><p data-i18n="case2.team">A showrunner, researcher, host, and editor — staffed with different models: Codex for the host&#8217;s hardest turns, a local model via Ollama for research and editing. The package: topic brief, research pack, full recording script, title options, show notes, and a publishing checklist — every artifact reviewed by the editor before delivery.</p></div>
-        <div class="case-row"><b data-i18n="case.humanLabel">Where the human stepped in</b><p data-i18n="case2.human">Approved the plan, and accepted the package at the final gate — the same two checkpoints as the software case.</p></div>
-      </div></article>
-    </div></section>
-    <section id="before-after" aria-labelledby="ba-title"><div class="wrap"><div class="section-head"><h2 id="ba-title" data-i18n="ba.title">Stop being the glue between your AIs.</h2><p data-i18n="ba.body">Powerful models, used one chat at a time, make you the coordinator, the reviewer, and the session manager. AgentWeave hands those jobs to the team.</p></div>
-      <div class="ba"><div class="ba-head"><div data-i18n="ba.today">Today</div><div data-i18n="ba.with">With AgentWeave</div></div>
-      <div class="ba-row"><div data-i18n="ba.r1a">You repeatedly prompt the AI through every step</div><div data-i18n="ba.r1b">You define a goal — once</div></div>
-      <div class="ba-row"><div data-i18n="ba.r2a">You manually coordinate work across chats and sessions</div><div data-i18n="ba.r2b">Agents coordinate the tasks themselves</div></div>
-      <div class="ba-row"><div data-i18n="ba.r3a">You personally review every draft</div><div data-i18n="ba.r3b">Independent agent review — you judge the result</div></div>
-      <div class="ba-row"><div data-i18n="ba.r4a">You manually manage every AI session</div><div data-i18n="ba.r4b">Centralized oversight of the whole team</div></div></div>
-    </div></section>
-    <section id="how" aria-labelledby="how-title"><div class="wrap"><div class="section-head"><h2 id="how-title" data-i18n="how.title">From competing ideas to approved work.</h2><p data-i18n="how.body">Seven fixed stages carry every run — the protocol never changes. What changes is the work: the task graph inside those stages is generated as the team reasons, and validation and approval are built into the path.</p></div>
-      <ol class="flow-list" aria-label="Seven-stage collaboration loop" data-i18n-aria-label="flow.label"><li><b>01</b><h3 data-i18n="flow.proposals.title">Independent proposals</h3><p data-i18n="flow.proposals.body">Agents form distinct approaches.</p></li><li><b>02</b><h3 data-i18n="flow.critique.title">Critique</h3><p data-i18n="flow.critique.body">Agents challenge gaps and assumptions.</p></li><li><b>03</b><h3 data-i18n="flow.synthesis.title">Synthesis</h3><p data-i18n="flow.synthesis.body">The strongest ideas become one direction.</p></li><li><b>04</b><h3 data-i18n="flow.tasks.title">Task decomposition</h3><p data-i18n="flow.tasks.body">The direction becomes structured tasks.</p></li><li><b>05</b><h3 data-i18n="flow.execution.title">Parallel execution</h3><p data-i18n="flow.execution.body">Specialists work at the same time.</p></li><li><b>06</b><h3 data-i18n="flow.qa.title">QA validation</h3><p data-i18n="flow.qa.body">Results are checked before delivery.</p></li><li><b>07</b><h3 data-i18n="flow.approval.title">Human approval</h3><p data-i18n="flow.approval.body">A person approves at the gate.</p></li></ol>
-    </div></section>
-    <section id="vision" aria-labelledby="vision-title"><div class="wrap"><div class="section-head"><h2 id="vision-title" data-i18n="vision.title">Where AgentWeave is going.</h2><p data-i18n="vision.body">The long-term, goal-driven vision — kept in its own section on purpose. Everything above is current, working functionality. Everything below is direction, not a promise.</p></div><div class="vision-grid">
-      <article class="vision-card"><span class="vision-badge" data-i18n="vision.badge">Vision</span><h3 data-i18n="vision.adaptive.title">Adaptive collaboration</h3><p data-i18n="vision.adaptive.body">Today the loop has a fixed shape. The direction: a team that adjusts how it collaborates to the work itself — more debate where the risk is, less where it isn&#8217;t.</p></article>
-      <article class="vision-card"><span class="vision-badge" data-i18n="vision.badge">Vision</span><h3 data-i18n="vision.goals.title">Standing goals, not just briefs</h3><p data-i18n="vision.goals.body">Give the team a goal that lasts. It plans across days, picks up new work as the goal evolves, and reports progress against it — not just task by task.</p></article>
-      <article class="vision-card"><span class="vision-badge" data-i18n="vision.badge">Vision</span><h3 data-i18n="vision.improve.title">Teams that improve</h3><p data-i18n="vision.improve.body">Review outcomes become memory: the team gets measurably better at working together, run after run.</p></article>
-    </div></div></section>
-    <section class="wrap closing" aria-labelledby="closing-title"><div><p class="eyebrow" data-i18n="closing.eyebrow">Build with a team of agents</p><h2 id="closing-title" data-i18n="closing.title">Set the goal. Judge the result.</h2><p data-i18n="closing.body">Built for solo founders and small teams. Let AgentWeave coordinate the proposals, decisions, tasks, execution, and validation in between.</p><p data-i18n="closing.note">Developer preview · Bring your own providers — Codex, Claude Code, Kiro, or local models via Ollama.</p></div><div class="actions"><a class="button primary" href="https://github.com/bayshanhai-dev/agentweave"><span data-i18n="closing.repository">Open the repository</span> <span aria-hidden="true">↗</span></a><a class="button" href="https://github.com/bayshanhai-dev/agentweave/blob/main/docs/CONFIGURATION.md"><span data-i18n="closing.docs">Read the configuration guide</span> <span aria-hidden="true">↗</span></a></div></section>
-  </main>
-  <footer class="wrap"><p>AgentWeave · Open source under the Apache 2.0 License</p><p data-i18n="footer.tagline">One Person. An Entire AI Team.</p><a href="https://github.com/bayshanhai-dev/agentweave" data-i18n="footer.source">Source on GitHub</a></footer>
-  <script>
-    const messages={
-      en:{"flash.title":"One live run, four capabilities.","flash.body":"Every frame below was captured during real runs on the current build — a Pomodoro focus timer, built end to end by a team like the one on this page. Scroll sideways.","flash.hint":"Tip: the gallery scrolls horizontally.","flash.c1.kicker":"01 / Model configuration","flash.c1.title":"Each role runs the model that fits its job","flash.c1.caption":"One default engine for the whole team, then per-role overrides right in the create form: planning and implementation on Codex, QA and DevOps on a local model — Ollama, Llama 3.1 8B. Usage is accounted per model.","flash.c1.alt":"The create-workstream form: a default provider, with per-role model overrides below it","flash.c2.kicker":"02 / Dynamic coordination","flash.c2.title":"The team argues before it builds","flash.c2.caption":"Backend and Frontend write independent proposals, QA challenges them, and the PM synthesizes one plan. The task graph is generated from that discussion at runtime — it is not a fixed pipeline.","flash.c2.alt":"Collaboration round in the dashboard: independent proposals, a critique, and a synthesis on the board","flash.c3.kicker":"03 / Independent review","flash.c3.title":"Reviewed by a different model than the one that built it","flash.c3.caption":"Work crosses the board through five lanes that are always visible — Backlog, To Do, In Progress, Review, Done. Review is done by a different role on a different model, and failed checks send work back with reasons.","flash.c3.alt":"Task board with five lanes — Backlog, To Do, In Progress, Review, Done — during the run","flash.c4.kicker":"04 / Human checkpoints","flash.c4.title":"The human stays the final sign-off","flash.c4.caption":"Execution pauses at approval gates and waits. Plans, risky steps, and final completion all need the operator's decision before anything proceeds — the run does not ship itself.","flash.c4.alt":"Live event stream: planned tasks continue one by one after human approval at the gate","meta.title": "AgentWeave — One Person. An Entire AI Team.", "meta.description": "One Person. An Entire AI Team. Give your AI team a goal — agents collaborate, review each other's work, and bring you in when decisions matter.", "skip.content": "Skip to content", "brand.home": "AgentWeave home", "locale.label": "Language", "locale.en": "English", "locale.zh": "Simplified Chinese", "nav.open": "Open navigation", "nav.close": "Close navigation", "nav.label": "Primary navigation", "nav.cases": "Cases", "nav.capabilities": "Capabilities", "nav.flow": "Flow", "nav.vision": "Vision", "nav.repository": "View repository ↗", "hero.status": "Developer preview", "hero.title": "One Person. An Entire AI Team.", "hero.lead": "Give your AI team a goal. Let agents collaborate, review each other’s work, and bring you in when decisions matter.", "hero.github": "Explore on GitHub", "hero.how": "See real deliveries", "cases.title": "Real goals. Real deliveries.", "cases.body": "Not staged demos — the founder’s own work. AgentWeave is built with AgentWeave, and so is his podcast.", "case.goalLabel": "The goal", "case.teamLabel": "What the team did", "case.humanLabel": "Where the human stepped in", "case1.eyebrow": "Case 01 · Software", "case1.title": "A feature, built by the team end to end.", "case1.goal": "A single-page Pomodoro focus timer web app: a large, clear countdown with 25-minute focus sessions and 5-minute breaks, start/pause/reset controls, automatic focus/break switching, a completed-session counter, and daily history kept in the browser — with automated tests and a README.", "case1.team": "Six agents — PM, PE, frontend, backend, devops, QA — proposed approaches independently, critiqued each other, and synthesized one plan. The plan became 20 tasks, executed in parallel and validated by an automated test suite: 770,485 tokens, accounted per agent.", "case1.human": "Approved the plan before execution, and accepted the delivery at the final gate. Nothing counted as shipped until a person judged it.", "case2.eyebrow": "Case 02 · Content — beyond code", "case2.title": "A podcast episode, produced by the same team.", "case2.goal": "Produce an episode of the Mirror 122° podcast — “How I Use Muse” — as a complete pre-production package.", "case2.team": "A showrunner, researcher, host, and editor — staffed with different models: Codex for the host’s hardest turns, a local model via Ollama for research and editing. The package: topic brief, research pack, full recording script, title options, show notes, and a publishing checklist — every artifact reviewed by the editor before delivery.", "case2.human": "Approved the plan, and accepted the package at the final gate — the same two checkpoints as the software case.", "ba.title": "Stop being the glue between your AIs.", "ba.body": "Powerful models, used one chat at a time, make you the coordinator, the reviewer, and the session manager. AgentWeave hands those jobs to the team.", "ba.today": "Today", "ba.with": "With AgentWeave", "ba.r1a": "You repeatedly prompt the AI through every step", "ba.r1b": "You define a goal — once", "ba.r2a": "You manually coordinate work across chats and sessions", "ba.r2b": "Agents coordinate the tasks themselves", "ba.r3a": "You personally review every draft", "ba.r3b": "Independent agent review — you judge the result", "ba.r4a": "You manually manage every AI session", "ba.r4b": "Centralized oversight of the whole team", "cap.title": "Everything you need to run an AI team.", "cap.body": "Four capabilities, all shipped and running today. Give the team a goal — this is what it does with it.", "cap.coord.label": "02 / Dynamic coordination", "cap.coord.title": "Agents figure out how to collaborate as work evolves.", "cap.coord.body": "The collaboration protocol is fixed and explicit — propose, critique, synthesize, decompose, execute, review, approve. What emerges is the work itself: the tasks and their dependencies are generated during the run, not pre-wired into a workflow.", "cap.review.label": "03 / Independent review", "cap.review.title": "AI teammates challenge and improve each other’s work.", "cap.review.body": "Reviewer agents check every artifact against its acceptance criteria, and a deterministic quality gate rejects placeholders and unfinished work before it reaches you.", "cap.checkpoints.label": "04 / Human checkpoints", "cap.checkpoints.title": "Stay in control without micromanaging.", "cap.checkpoints.body": "Approve the plan, steer mid-run, or stop everything with one action — you are the final acceptance authority. Work is durable and resumable, so a checkpoint can last minutes or days.", "cap.models.label": "01 / Model configuration", "cap.models.title": "Staff each role with the AI model that fits its responsibilities.", "cap.models.body": "Per-role provider routing: Codex or Claude Code for the hardest turns, Kiro, and local models via Ollama for research and review — with every agent’s usage accounted separately.", "how.title": "From competing ideas to approved work.", "how.body": "Seven fixed stages carry every run — the protocol never changes. What changes is the work: the task graph inside those stages is generated as the team reasons, and validation and approval are built into the path.", "flow.label": "Seven-stage collaboration loop", "flow.proposals.title": "Independent proposals", "flow.proposals.body": "Agents form distinct approaches.", "flow.critique.title": "Critique", "flow.critique.body": "Agents challenge gaps and assumptions.", "flow.synthesis.title": "Synthesis", "flow.synthesis.body": "The strongest ideas become one direction.", "flow.tasks.title": "Task decomposition", "flow.tasks.body": "The direction becomes structured tasks.", "flow.execution.title": "Parallel execution", "flow.execution.body": "Specialists work at the same time.", "flow.qa.title": "QA validation", "flow.qa.body": "Results are checked before delivery.", "flow.approval.title": "Human approval", "flow.approval.body": "A person approves at the gate.", "vision.title": "Where AgentWeave is going.", "vision.body": "The long-term, goal-driven vision — kept in its own section on purpose. Everything above is current, working functionality. Everything below is direction, not a promise.", "vision.badge": "Vision", "vision.adaptive.title": "Adaptive collaboration", "vision.adaptive.body": "Today the loop has a fixed shape. The direction: a team that adjusts how it collaborates to the work itself — more debate where the risk is, less where it isn’t.", "vision.goals.title": "Standing goals, not just briefs", "vision.goals.body": "Give the team a goal that lasts. It plans across days, picks up new work as the goal evolves, and reports progress against it — not just task by task.", "vision.improve.title": "Teams that improve", "vision.improve.body": "Review outcomes become memory: the team gets measurably better at working together, run after run.", "closing.eyebrow": "Build with a team of agents", "closing.title": "Set the goal. Judge the result.", "closing.body": "Built for solo founders and small teams. Let AgentWeave coordinate the proposals, decisions, tasks, execution, and validation in between.", "closing.note": "Developer preview · Bring your own providers — Codex, Claude Code, Kiro, or local models via Ollama.", "closing.repository": "Open the repository", "closing.docs": "Read the configuration guide", "footer.tagline": "One Person. An Entire AI Team.", "footer.source": "Source on GitHub", "case1.demo": "Try the deliverable — live demo", "case1.source": "Source, tests & provenance", "proof.briefLabel": "Brief", "proof.brief": "1-sentence brief", "proof.deliveryLabel": "Delivery", "proof.delivery": "20 tasks completed", "proof.qualityLabel": "Quality", "proof.quality": "46 automated tests passing", "proof.trackingLabel": "Tracking", "proof.tracking": "770,485 tokens tracked per agent"},
-      "zh-Hans":{"flash.title":"一次真实运行，四项能力同框。","flash.body":"下面每一帧都截自当前版本的真实运行：一支本页这样的团队，从零做完一个番茄钟专注应用。可以横着滑。","flash.hint":"提示：图组可以横向滚动。","flash.c1.kicker":"01 / 模型配置","flash.c1.title":"每个角色，用最适合它的模型","flash.c1.caption":"全队先设一个默认引擎，再在建单表单里按角色覆盖：规划与实现跑 Codex，QA 与 DevOps 跑本地模型——Ollama 的 Llama 3.1 8B。用量按模型分开记账。","flash.c1.alt":"建单表单：全队默认引擎下方是按角色的模型覆盖设置","flash.c2.kicker":"02 / 动态协调","flash.c2.title":"先吵清楚，再动手","flash.c2.caption":"Backend 与 Frontend 各写独立提案，QA 逐条挑战，PM 综合成一份计划。任务图是这场讨论在运行时生成的，不是写死的流水线。","flash.c2.alt":"仪表板里的协作轮：独立提案、挑战质疑与综合结论同框","flash.c3.kicker":"03 / 独立审查","flash.c3.title":"审查者，和作者不是同一个模型","flash.c3.caption":"工作在五道看板上流转，五道全程可见——Backlog、To Do、In Progress、Review、Done。审查由另一个角色、另一个模型完成，检查不过会带着具体原因打回。","flash.c3.alt":"运行中的五道任务看板：Backlog、To Do、In Progress、Review、Done","flash.c4.kicker":"04 / 人类关卡","flash.c4.title":"最后一签，永远是人","flash.c4.caption":"执行会在审批门停下来等。计划、危险步骤和最终完成，都要操作者拍板才继续——这单不会自己把自己交付掉。","flash.c4.alt":"实时事件流：人工在审批门放行后，计划任务逐个恢复执行","meta.title": "AgentWeave — 一个人，一整支 AI 团队", "meta.description": "一个人，一整支 AI 团队。给你的 AI 团队一个目标——智能体们协作、互相审查彼此的工作，并在需要决策时把你请进来。", "skip.content": "跳至正文", "brand.home": "AgentWeave 首页", "locale.label": "语言", "locale.en": "英文", "locale.zh": "简体中文", "nav.open": "打开导航", "nav.close": "关闭导航", "nav.label": "主导航", "nav.cases": "案例", "nav.capabilities": "能力", "nav.flow": "流程", "nav.vision": "愿景", "nav.repository": "查看代码仓库 ↗", "hero.status": "开发者预览版", "hero.title": "一个人。一整支 AI 团队。", "hero.lead": "给你的 AI 团队一个目标。让智能体们协作、互相审查彼此的工作，并在需要决策时把你请进来。", "hero.github": "在 GitHub 上探索", "hero.how": "看真实交付", "cases.title": "真实目标，真实交付。", "cases.body": "不是摆拍演示——是创始人自己的活。AgentWeave 用 AgentWeave 构建，他的播客也是。", "case.goalLabel": "目标", "case.teamLabel": "团队做了什么", "case.humanLabel": "人类在哪介入", "case1.eyebrow": "案例 01 · 软件", "case1.title": "一个功能，由团队端到端建成。", "case1.goal": "一个单页番茄钟专注计时网页应用：大而清晰的倒计时，25 分钟专注、5 分钟休息，开始/暂停/重置，专注与休息自动切换并有明确模式指示，完成专注次数计数，每日历史保存在浏览器里——并附自动化测试和 README。", "case1.team": "六个智能体——PM、PE、前端、后端、DevOps、QA——独立提案、互相评议、综合成一个方案；方案拆成 20 个任务并行执行，由自动化测试套件验证：770,485 个 Token，按智能体逐一记账。", "case1.human": "执行前批准方案，在最终关卡验收交付。没有人点头，什么都不算交付。", "case2.eyebrow": "案例 02 · 内容——不止于代码", "case2.title": "一期播客节目，由同一支团队制作。", "case2.goal": "为播客《镜像122°》做一期节目——《我怎么用 Muse》——交付完整的前期制作包。", "case2.team": "主持统筹、研究员、主播、编辑四个角色，配不同的模型：主播最难的回合用 Codex，研究与编辑用经 Ollama 的本地模型。交付物：选题简报、资料包、完整口播稿、标题备选、节目笔记、发布清单——每件都经编辑审查后才交付。", "case2.human": "批准方案，在最终关卡验收整包——和软件案例同样的两个关卡。", "ba.title": "别再做 AI 之间的胶水。", "ba.body": "逐个对话地用强模型，协调、审查、管会话的活全落在你身上。AgentWeave 把这些活交给团队。", "ba.today": "今天", "ba.with": "用 AgentWeave", "ba.r1a": "每一步都要反复给 AI 下指令", "ba.r1b": "目标只定义一次", "ba.r2a": "在多个对话和会话间手动协调工作", "ba.r2b": "智能体自己协调任务", "ba.r3a": "每一稿都亲自审查", "ba.r3b": "智能体独立审查，你评判结果", "ba.r4a": "手动管理每一个 AI 会话", "ba.r4b": "集中看管整个团队", "cap.title": "运行一支 AI 团队所需的一切。", "cap.body": "四项能力，全部已上线、今天就能用。给团队一个目标——下面是它会做的事。", "cap.coord.label": "02 / 动态协调", "cap.coord.title": "智能体随着工作演进，自己摸索如何协作。", "cap.coord.body": "协作协议是固定且显式的——提案、评议、综合、拆解、执行、审查、审批。运行中涌现的是工作本身：任务及其依赖在运行中生成，而不是预先写死在流程里。", "cap.review.label": "03 / 独立审查", "cap.review.title": "AI 队友互相挑战、互相改进彼此的工作。", "cap.review.body": "审查智能体按每件产物的验收标准逐项检查，确定性质量门会在占位符和未完成品到达你面前之前就把它们拦下。", "cap.checkpoints.label": "04 / 人类关卡", "cap.checkpoints.title": "不必微观管理，也能始终掌控。", "cap.checkpoints.body": "批准方案、中途引导、或一键急停——最终验收权在你手里。工作可持久、可恢复，所以一个关卡可以等几分钟，也可以等几天。", "cap.models.label": "01 / 模型配置", "cap.models.title": "按每个角色的职责，为它配上合适的 AI 模型。", "cap.models.body": "按角色分配供应商：最难的回合用 Codex 或 Claude Code，研究与审查可用 Kiro、或经 Ollama 接入的本地模型——每个智能体的用量分开记账。", "how.title": "从多种观点到获批成果。", "how.body": "七个固定阶段承载每一次运行——协议不变。变的是工作：阶段内部的任务图是团队推理时生成的，验证与审批就建在路径里。", "flow.label": "七阶段协作循环", "flow.proposals.title": "独立提案", "flow.proposals.body": "智能体分别形成不同方案。", "flow.critique.title": "评议", "flow.critique.body": "智能体质疑缺口与假设。", "flow.synthesis.title": "综合", "flow.synthesis.body": "汇聚最佳想法，形成统一方向。", "flow.tasks.title": "任务分解", "flow.tasks.body": "将方向拆解为结构化任务。", "flow.execution.title": "并行执行", "flow.execution.body": "专业智能体同时开展工作。", "flow.qa.title": "质量验证", "flow.qa.body": "交付前检查结果。", "flow.approval.title": "人工审批", "flow.approval.body": "由人类在关卡作出批准。", "vision.title": "AgentWeave 要去的地方。", "vision.body": "长期、目标驱动的愿景——特意单独成节。以上全部是当前已实现的功能；以下只是方向，不是承诺。", "vision.badge": "愿景", "vision.adaptive.title": "自适应协作", "vision.adaptive.body": "今天的循环形态是固定的。方向是：团队按工作本身调整协作方式——风险大的地方多辩论，风险小的地方少折腾。", "vision.goals.title": "长期目标，而不只是一次性简报", "vision.goals.body": "给团队一个能持续的目标。它跨天规划、随目标演进接新工作，并按目标汇报进展——而不只是逐个任务地汇报。", "vision.improve.title": "会进步的团队", "vision.improve.body": "审查结果沉淀为记忆：团队一次比一次更会配合，进步可衡量。", "closing.eyebrow": "与智能体团队一起构建", "closing.title": "设定目标，评判结果。", "closing.body": "为独立创始人和小型团队而造。让 AgentWeave 协调中间的提案、决策、任务、执行与验证。", "closing.note": "开发者预览版 · 自备模型供应商——Codex、Claude Code、Kiro，或经 Ollama 的本地模型。", "closing.repository": "打开代码仓库", "closing.docs": "查看配置指南", "footer.tagline": "一个人。一整支 AI 团队。", "footer.source": "GitHub 源代码", "case1.demo": "试用交付物——在线演示", "case1.source": "源码、测试与出处说明", "proof.briefLabel": "简报", "proof.brief": "一句话简报", "proof.deliveryLabel": "交付", "proof.delivery": "20 个任务完成", "proof.qualityLabel": "质量", "proof.quality": "46 个自动化测试通过", "proof.trackingLabel": "记账", "proof.tracking": "770,485 个 Token 按智能体记账"}
-    };
-    const menuButton=document.querySelector('.menu-toggle');const navigation=document.querySelector('#primary-nav');let locale='en';
-    const translate=(key)=>messages[locale][key];
-    const applyLocale=(nextLocale)=>{locale=messages[nextLocale]?nextLocale:'en';document.documentElement.lang=locale;document.title=translate('meta.title');document.querySelector('meta[name="description"]').content=translate('meta.description');document.querySelectorAll('[data-i18n]').forEach(element=>{element.textContent=translate(element.dataset.i18n)});document.querySelectorAll('[data-i18n-aria-label]').forEach(element=>{element.setAttribute('aria-label',translate(element.dataset.i18nAriaLabel))});document.querySelectorAll('[data-locale]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.locale===locale)));if(menuButton.getAttribute('aria-expanded')==='true')menuButton.setAttribute('aria-label',translate('nav.close'))};
-    const closeMenu=()=>{navigation.classList.remove('is-open');menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label',translate('nav.open'))};
-    document.querySelectorAll('[data-locale]').forEach(button=>button.addEventListener('click',()=>applyLocale(button.dataset.locale)));
-    menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')!=='true';navigation.classList.toggle('is-open',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',translate(open?'nav.close':'nav.open'))});
-    navigation.addEventListener('click',event=>{if(event.target.closest('a'))closeMenu()});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&navigation.classList.contains('is-open')){closeMenu();menuButton.focus()}});
-    window.matchMedia('(min-width: 701px)').addEventListener('change',event=>{if(event.matches)closeMenu()});
-    applyLocale('en');
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AgentWeave — AI agents, in sync.</title>
+    <meta name="theme-color" content="#fdfbf4" />
+    <meta
+      name="description"
+      content="Give a team of AI agents a goal. Watch them plan, build and review the work together."
+    />
+    <link rel="stylesheet" href="home.css" />
+    <script defer src="home.js"></script>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <symbol id="mark" viewBox="0 0 36 36">
+        <rect width="36" height="36" rx="11" fill="#212322" />
+        <g
+          fill="none"
+          stroke-width="3.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path stroke="#ff805b" d="m7 13 6 13 10-18 6 13" />
+          <path stroke="#fff" d="m7 21 6-13 10 18 6-13" />
+        </g>
+      </symbol>
+      <symbol id="mic" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+    <main id="main">
+      <div class="opening">
+        <header class="wrap">
+          <a class="brand" href="#main"
+            ><svg aria-hidden="true"><use href="#mark" /></svg>AgentWeave</a
+          >
+          <nav id="links">
+            <a href="#how" data-zh="协作流程">How it works</a
+            ><a href="#capabilities" data-zh="产品实景">Product tour</a
+            ><a href="#cases" data-zh="案例">Examples</a
+            ><a href="#vision" data-zh="未来方向">Vision</a>
+          </nav>
+          <div class="tools">
+            <button
+              id="language"
+              data-zh="English"
+              aria-label="English / 简体中文"
+            >
+              中文</button
+            ><a
+              class="pill dark"
+              href="https://github.com/bayshanhai-dev/agentweave"
+              >GitHub ↗</a
+            ><button
+              id="menu"
+              aria-controls="links"
+              aria-expanded="false"
+              aria-label="Menu / 菜单"
+            >
+              ☰
+            </button>
+          </div>
+        </header>
+        <div class="intro">
+          <h1>
+            <span data-zh="让 AI 智能体">AI agents,</span>
+            <em data-zh="一起干活。">in sync.</em>
+          </h1>
+          <p
+            data-zh="给团队一个目标。智能体互相提问、分工、检查成果，关键决定由你来做。"
+          >
+            Give your team a goal. Agents trade ideas, split the work and check
+            each other’s results. You make the final call.
+          </p>
+          <div class="actions">
+            <a
+              class="pill primary"
+              href="https://github.com/bayshanhai-dev/agentweave#quick-start-reliable-local-demo"
+              ><span data-zh="本地运行">Run locally</span> ↗</a
+            ><a class="link" href="#cases"
+              ><span data-zh="看团队成果">Explore the projects</span> ↓</a
+            >
+          </div>
+        </div>
+        <section id="how" aria-label="Interactive example / 交互示例">
+          <div class="loom">
+            <svg
+              id="threads"
+              viewBox="0 0 1440 300"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <g fill="none" stroke-width="2">
+                <path
+                  id="t0"
+                  d="M-20 95C88 95 102 146 216 146C362 146 399 94 554 94S737 180 886 180S1076 100 1224 100S1358 166 1460 166"
+                  stroke="#f06143"
+                />
+                <path
+                  id="t1"
+                  d="M-20 240C95 240 118 146 216 146C333 146 405 258 520 198S650 16 771 73S891 210 1007 148S1110 31 1224 100S1371 62 1460 43"
+                  stroke="#7a65d5"
+                />
+                <path
+                  id="t2"
+                  d="M-20 28C79 28 89 215 247 148S369 9 554 94S711 252 886 180S998 66 1127 143S1316 260 1460 118"
+                  stroke="#228a73"
+                />
+                <path
+                  id="t3"
+                  d="M-20 182C111 182 117 113 216 146S375 244 455 161S564 46 674 130S781 180 886 180S1022 261 1166 145S1312 12 1460 216"
+                  stroke="#edac25"
+                />
+              </g>
+            </svg>
+            <div class="agents">
+              <button aria-pressed="true">
+                <svg
+                  id="portrait-Planner"
+                  viewBox="0 0 128 120"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M46 79l-7 23-11 1m47-23 10 23 11-1M26 59Q5 69 16 85M94 56q18-1 17-18"
+                  />
+                  <path
+                    fill="#ff805b"
+                    d="M25 49Q28 20 62 20q34-1 37 29l2 21q2 22-23 22H45q-24 0-22-22Z"
+                  />
+                  <path d="M58 20 54 9" />
+                  <circle cx="53" cy="8" r="5" fill="#ff805b" />
+                  <rect
+                    x="37"
+                    y="38"
+                    width="55"
+                    height="31"
+                    rx="15"
+                    fill="#fff9ee"
+                  />
+                  <path class="eye" d="M58 50v7m19-7v7" />
+                  <path d="M58 77q8 6 15-1" />
+                  <g transform="rotate(20 109 44)">
+                    <path fill="#ffda65" d="M105 23h9v34l-4 7-5-7z" />
+                    <path d="M105 31h9m-9 25h9" />
+                  </g>
+                  <circle cx="109" cy="51" r="6" fill="#ff805b" /></svg
+                ><b data-zh="规划">Planner</b>
+              </button>
+              <button aria-pressed="false">
+                <svg
+                  id="portrait-Developer"
+                  viewBox="0 0 128 120"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M51 84v19H39m37-19v19h11M30 58Q6 69 18 81M96 58q20 5 14 20"
+                  />
+                  <path
+                    fill="#c1abff"
+                    d="M29 34Q31 20 46 20h38q15 0 16 15l5 43q1 13-14 13H36q-16 0-13-16Z"
+                  />
+                  <path d="M21 55Q17 11 64 11q45 0 42 44" />
+                  <rect
+                    x="14"
+                    y="45"
+                    width="13"
+                    height="25"
+                    rx="6"
+                    fill="#7660d5"
+                  />
+                  <rect
+                    x="99"
+                    y="45"
+                    width="13"
+                    height="25"
+                    rx="6"
+                    fill="#7660d5"
+                  />
+                  <path class="eye" d="M50 41v7m23-7v7" />
+                  <path d="M57 53q5 5 10 0" />
+                  <path fill="#fff" d="M34 62h62l-6 32H40Z" />
+                  <path
+                    d="M33 94h64m-39-21-5 4 5 4m13-8 5 4-5 4m-4-9-5 11"
+                  /></svg
+                ><b data-zh="开发">Developer</b>
+              </button>
+              <button aria-pressed="false">
+                <svg
+                  id="portrait-Reviewer"
+                  viewBox="0 0 128 120"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M40 84l-7 19h-9m42-18 6 18h11M25 55Q4 64 13 84m65-15q13 14 24 7"
+                  />
+                  <path
+                    fill="#78d7b1"
+                    d="M18 60Q15 20 55 18q37 1 38 43T55 94Q18 96 18 60Z"
+                  />
+                  <circle cx="43" cy="52" r="15" fill="#fff" />
+                  <circle cx="77" cy="52" r="15" fill="#fff" />
+                  <path d="M58 52h4M53 77q7 5 14-1" />
+                  <path class="eye" d="M46 49v6m34-6v6" />
+                  <path d="m99 64 12 20" stroke-width="7" />
+                  <circle
+                    cx="95"
+                    cy="55"
+                    r="19"
+                    fill="#c8f3ec"
+                    fill-opacity=".72"
+                  />
+                  <path d="M90 43q-5 2-7 7" stroke="white" />
+                  <circle cx="105" cy="77" r="6" fill="#78d7b1" /></svg
+                ><b data-zh="评审">Reviewer</b>
+              </button>
+              <button aria-pressed="false">
+                <svg
+                  id="portrait-Release"
+                  viewBox="0 0 128 120"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M47 82v21H36m37-21 5 21h10M26 56Q9 61 9 45m81 14q24 9 26-13"
+                  />
+                  <path
+                    fill="#ffcf51"
+                    d="M21 50q0-15 15-15h48q16 0 16 15v26q0 16-15 16H36q-15 0-15-16Z"
+                  />
+                  <path fill="#ffcf51" d="M32 35Q34 12 60 12q23 0 27 23Z" />
+                  <path fill="#fff7ce" d="M27 31h66q9 0 9 7H24q-6-7 3-7Z" />
+                  <path d="M38 60q6-13 12 0m18 0q6-13 12 0M50 71q8 12 18 0" />
+                  <path
+                    d="m100 26 6 6 13-17"
+                    stroke="#258064"
+                    stroke-width="5"
+                  /></svg
+                ><b data-zh="交付">Release</b>
+              </button>
+            </div>
+          </div>
+          <div class="control">
+            <button id="prev" aria-label="Previous / 上一步">←</button>
+            <div aria-live="polite">
+              <small
+                ><span data-zh="示例 · 番茄钟">EXAMPLE · FOCUS TIMER</span
+                >　<span id="step">01 / 04</span></small
+              >
+              <p data-zh="规划 → 开发　请实现 25 分钟专注、5 分钟休息。">
+                Planner → Developer　Build a 25-minute timer with 5-minute
+                breaks.
+              </p>
+              <p hidden data-zh="开发 → 评审　计时器做好了，请检查暂停和重置。">
+                Developer → Reviewer　Can you check pause and reset?
+              </p>
+              <p hidden data-zh="评审 → 交付　46 项测试通过，等待验收。">
+                Reviewer → Release　46 tests passed. Ready for approval.
+              </p>
+              <p hidden>
+                <span data-zh="交付 → 你　">Release → You　</span
+                ><a
+                  href="examples/pomodoro/index.html"
+                  data-zh="打开番茄钟验收 ↗"
+                  >Try the finished timer ↗</a
+                >
+              </p>
+            </div>
+            <button id="next" aria-label="Next / 下一步">→</button>
+          </div>
+        </section>
+      </div>
+      <div class="wrap">
+        <section class="section tour" id="capabilities">
+          <div>
+            <div class="kicker" data-zh="产品实景">Product tour</div>
+            <h2 data-zh="看看真实的运行过程。">Inside a real run.</h2>
+            <div class="tabs">
+              <button
+                aria-pressed="true"
+                data-image="coordination"
+                data-zh="讨论方案"
+              >
+                Compare ideas
+              </button>
+              <button
+                aria-pressed="false"
+                data-image="models"
+                data-zh="为角色分配模型"
+              >
+                Assign models
+              </button>
+              <button
+                aria-pressed="false"
+                data-image="board"
+                data-zh="查看任务进度"
+              >
+                Track tasks
+              </button>
+              <button
+                aria-pressed="false"
+                data-image="checkpoint"
+                data-zh="人工审批"
+              >
+                Approve the work
+              </button>
+            </div>
+          </div>
+          <div class="tour-panel">
+            <aside class="assignments" hidden>
+              <div class="kicker" data-zh="角色配置示例">
+                Example assignments
+              </div>
+              <ul>
+                <li>
+                  <svg viewBox="0 0 128 120" aria-hidden="true">
+                    <use href="#portrait-Planner" /></svg
+                  ><span data-zh="规划">Planner</span><b>Codex</b>
+                </li>
+                <li>
+                  <svg viewBox="0 0 128 120" aria-hidden="true">
+                    <use href="#portrait-Developer" /></svg
+                  ><span data-zh="开发">Developer</span><b>Claude Code</b>
+                </li>
+                <li>
+                  <svg viewBox="0 0 128 120" aria-hidden="true">
+                    <use href="#portrait-Reviewer" /></svg
+                  ><span data-zh="评审">Reviewer</span><b>Ollama</b>
+                </li>
+                <li>
+                  <svg viewBox="0 0 128 120" aria-hidden="true">
+                    <use href="#portrait-Release" /></svg
+                  ><span data-zh="交付">Release</span><b>Kiro</b>
+                </li>
+              </ul>
+            </aside>
+            <a
+              class="screen"
+              href="images/feature-coordination.jpg"
+              target="_blank"
+              rel="noopener"
+              ><img
+                src="images/feature-coordination.jpg"
+                alt="Compare ideas"
+                loading="lazy"
+              /><span data-zh="放大截图 ↗">View full size ↗</span></a
+            >
+          </div>
+        </section>
+        <section class="section" id="cases">
+          <div class="kicker" data-zh="实际案例">Examples</div>
+          <h2 data-zh="团队交付了什么？">What the teams made.</h2>
+          <div class="cases">
+            <article>
+              <a
+                class="art timer"
+                href="examples/pomodoro/index.html"
+                aria-label="Open focus timer / 打开番茄钟"
+                ><div>25:00</div></a
+              >
+              <h3 data-zh="一个可用的番茄钟">A working focus timer</h3>
+              <p
+                data-zh="六位智能体完成 20 项任务，通过 46 项自动化测试。试试暂停计时，再查看今天的专注记录。"
+              >
+                Six agents completed 20 tasks and passed 46 automated tests. Try
+                a focus session and see your daily history.
+              </p>
+              <a
+                class="link"
+                href="examples/pomodoro/index.html"
+                data-zh="体验番茄钟 ↗"
+                >Try the timer ↗</a
+              ><a
+                class="link"
+                href="https://github.com/bayshanhai-dev/agentweave/tree/main/examples/pomodoro-focus-timer"
+                data-zh="源码与测试 ↗"
+                >Source &amp; tests ↗</a
+              >
+            </article>
+            <article>
+              <div class="art audio" aria-hidden="true">
+                <svg class="icon"><use href="#mic" /></svg>
+              </div>
+              <h3 data-zh="一期播客的录制准备">A podcast ready to record</h3>
+              <p
+                data-zh="为 Mirror 122° 的《How I Use Muse》准备研究资料、完整录音稿和节目简介，交给编辑审阅。"
+              >
+                For “How I Use Muse” on Mirror 122°, the team prepared a
+                research pack, recording script and show notes for editorial
+                review.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section id="vision" class="section">
+          <div class="kicker" data-zh="未来方向">Vision</div>
+          <h2 data-zh="让团队从每次交付中学习。">
+            A team that learns from each run.
+          </h2>
+          <p
+            data-zh="下一步，我们希望团队能记住反馈、跟进长期目标，并根据任务风险调整评审力度。"
+          >
+            We want agents to carry feedback into the next project, follow
+            longer-term goals and adapt the depth of review to the risks.
+          </p>
+          <a
+            class="pill primary"
+            href="https://github.com/bayshanhai-dev/agentweave"
+            data-zh="在 GitHub 上查看 ↗"
+            >Explore on GitHub ↗</a
+          >
+          <a
+            class="link"
+            href="https://github.com/bayshanhai-dev/agentweave/blob/main/docs/CONFIGURATION.md"
+            data-zh="配置指南 ↗"
+            >Configuration guide ↗</a
+          >
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">
+      AgentWeave · Apache 2.0
+      <a href="#main" data-zh="回到顶部 ↑">Back to top ↑</a>
+    </footer>
+  </body>
 </html>
