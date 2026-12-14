@@ -1,3 +1,4 @@
+import { wakeCommand } from "./wake-cli.ts";
 import { Store } from "./store.ts";
 import { serve } from "./mcp.ts";
 import { dashboard } from "./dashboard.ts";
@@ -6,6 +7,8 @@ import { parseArgs } from "node:util";
 process.umask(0o077);
 const [command, arg, resume, ...flags] = process.argv.slice(2);
 async function main() {
+  if (command === "waker")
+    return wakeCommand(new Store(), arg, process.argv.slice(4));
   if (command === "mcp") {
     if (!arg || !/^[a-z0-9_-]{1,40}$/.test(arg) || resume !== "--dedicated")
       throw Error(
@@ -106,7 +109,7 @@ async function main() {
     return;
   }
   console.log(
-    "agentweave-v2: config HOST | mcp HOST --dedicated [--claude-channel] | approve CODE [SESSION_ID] | wake enable|disable ALIAS ROOM | dashboard | redrive DELIVERY_ID",
+    "agentweave-v2: config HOST | mcp HOST --dedicated [--claude-channel] | approve CODE [SESSION_ID] | waker run [--dry-run] | waker status | wake enable|disable ALIAS ROOM | dashboard | redrive DELIVERY_ID",
   );
 }
 main().catch((e) => {
