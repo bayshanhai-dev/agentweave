@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { memberName, wakeConfig } from "./wake-config.ts";
+import { codexThread, memberName, wakeConfig } from "./wake-config.ts";
 
 export type Target = {
   member: string;
@@ -35,14 +35,29 @@ export function wakePrompt(room: string) {
   );
 }
 
-export function kiroArgs(t: Target) {
+function targetConfig(t: Target) {
   memberName.parse(t.alias);
-  const config = wakeConfig.parse({
+  return wakeConfig.parse({
     resumeId: t.resume_id ?? undefined,
     cwd: t.cwd ?? undefined,
     model: t.model ?? undefined,
     agent: t.agent ?? undefined,
   });
+}
+
+export function codexArgs(t: Target) {
+  const config = targetConfig(t);
+  return [
+    "exec",
+    "resume",
+    ...(config.model ? ["--model", config.model] : []),
+    codexThread(config),
+    wakePrompt(t.room),
+  ];
+}
+
+export function kiroArgs(t: Target) {
+  const config = targetConfig(t);
   if (!config.resumeId) throw Error("Missing Kiro session ID");
   return [
     "chat",
@@ -129,7 +144,10 @@ function unsupported(host: string): WakeAdapter {
 const hosts = new Map<string, WakeAdapter>([
   ["kiro", kiro],
   ["claude", unsupported("claude")],
-  ["codex", unsupported("codex")],
+  [
+    "codex",
+    { wake: (turn) => runChild("codex", codexArgs(turn.target), turn) },
+  ],
 ]);
 export function adapterFor(host: string) {
   return hosts.get(host) ?? unsupported(host);

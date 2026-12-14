@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { homedir } from "node:os";
 
 import {
+  codexThread,
   tokenHash,
   memberName,
   wakeConfig,
@@ -107,6 +108,7 @@ export class Store {
         );
         const parsed =
           action === "wake-enable" ? wakeConfig.parse(config) : null;
+        if (parsed && m.host === "codex") codexThread(parsed);
         if (parsed && m.host === "kiro" && !parsed.resumeId)
           throw Error("Kiro requires an exact --resume-id");
         this.run("UPDATE approvals SET host=? WHERE code=?", m.host, code);

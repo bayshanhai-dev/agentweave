@@ -21,3 +21,10 @@ export type WakeConfig = z.infer<typeof wakeConfig>;
 export function tokenHash(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
+
+export function codexThread(config: WakeConfig) {
+  if (config.agent) throw Error("Codex does not support --agent");
+  if (!config.resumeId || !z.uuid().safeParse(config.resumeId).success)
+    throw Error("Codex requires an exact --resume-id thread UUID");
+  return config.resumeId;
+}

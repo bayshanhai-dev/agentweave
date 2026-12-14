@@ -12,7 +12,7 @@ import { tokenHash } from "../src/wake-config.ts";
 test("fresh MCP processes get only their wake delivery until revocation", async (t) => {
   const home = mkdtempSync(join(tmpdir(), "aw-grant-"));
   const a = new Store(home, "local"),
-    b = new Store(home, "kiro");
+    b = new Store(home, "codex");
   const client = new Client({ name: "fixture", version: "1.0" });
   t.after(async () => {
     await client.close();
@@ -24,7 +24,9 @@ test("fresh MCP processes get only their wake delivery until revocation", async 
   a.approve(a.request("create", room, "producer").code);
   a.approve(b.request("join", room, "audio").code);
   a.approve(
-    a.request("wake-enable", room, "audio", { resumeId: "test-1" }).code,
+    a.request("wake-enable", room, "audio", {
+      resumeId: "01a2761e-aaaa-7411-be86-933d7d987706",
+    }).code,
   );
   a.send(room, "first", "other", ["audio"]);
   const request = a.send(room, "second", "target", ["audio"]);
@@ -34,7 +36,7 @@ test("fresh MCP processes get only their wake delivery until revocation", async 
   );
   a.run(
     `INSERT INTO wakes(id,member,delivery,host,started,deadline,outcome,correlation,token_hash)
- VALUES('turn',?,?,'kiro',?,?,'running',?,?)`,
+ VALUES('turn',?,?,'codex',?,?,'running',?,?)`,
     d.recipient,
     d.id,
     Date.now(),
@@ -48,7 +50,7 @@ test("fresh MCP processes get only their wake delivery until revocation", async 
       args: [
         fileURLToPath(new URL("../src/cli.ts", import.meta.url)),
         "mcp",
-        "kiro",
+        "codex",
         "--dedicated",
       ],
       env: { AGENTWEAVE_V2_HOME: home, AGENTWEAVE_WAKE_TOKEN: "test-only" },

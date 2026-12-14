@@ -22,7 +22,19 @@ async function main() {
   }
   if (command === "config") {
     const args = [process.argv[1], "mcp", arg ?? "codex", "--dedicated"];
-    console.log(JSON.stringify({ command: process.execPath, args }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          command: process.execPath,
+          args,
+          ...((arg ?? "codex") === "codex"
+            ? { env_vars: ["AGENTWEAVE_V2_HOME", "AGENTWEAVE_WAKE_TOKEN"] }
+            : {}),
+        },
+        null,
+        2,
+      ),
+    );
     return;
   }
   if (command === "dashboard")

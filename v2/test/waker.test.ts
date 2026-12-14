@@ -9,6 +9,7 @@ import { Store } from "../src/store.ts";
 import { InboxTrigger, Waker, defaults } from "../src/waker.ts";
 import {
   adapterFor,
+  codexArgs,
   kiroArgs,
   runChild,
   wakePrompt,
@@ -165,7 +166,7 @@ test("fixed argv contains no message or profile data, validates names, and stubs
       ]);
       assert.doesNotMatch(args.join(" "), /PRIVATE|trust-/);
       assert.throws(() => kiroArgs({ ...turn.target, alias: "a\nb" }));
-      for (const host of ["codex", "claude"])
+      for (const host of ["other", "claude"])
         assert.equal(
           (await adapterFor(host).wake(turn)).outcome,
           "unsupported",
@@ -295,4 +296,48 @@ test("stopping the foreground loop aborts an in-flight child", async (t) => {
   const w = new Waker(s, {}, undefined, () => host);
   assert.match((await w.tick(stop.signal))[0], /stopped/);
   assert.equal(s.one("SELECT outcome FROM wakes").outcome, "stopped");
+});
+
+test("Codex requires a thread UUID and passes only model, thread and fixed prompt", async (t) => {
+  const { s, a, home } = setup(t);
+  const c = new Store(home, "codex");
+  t.after(() => c.db.close());
+  s.approve(c.request("join", "podcast", "editor").code);
+  const resumeId = "01a2761e-aaaa-7411-be86-933d7d987706";
+  for (const config of [
+    { cwd: home },
+    { resumeId: "last" },
+    { resumeId, agent: "test" },
+  ])
+    assert.throws(
+      () => s.request("wake-enable", "podcast", "editor", config),
+      /Codex/,
+    );
+  s.approve(
+    s.request("wake-enable", "podcast", "editor", {
+      resumeId,
+      cwd: home,
+      model: "test-model",
+    }).code,
+  );
+  c.profile("podcast", "PRIVATE_PROFILE", []);
+  a.send("podcast", "codex", "PRIVATE_BODY", ["editor"]);
+  const adapter: WakeAdapter = {
+    async wake({ target }) {
+      assert.deepEqual(codexArgs(target), [
+        "exec",
+        "resume",
+        "--model",
+        "test-model",
+        resumeId,
+        wakePrompt("podcast"),
+      ]);
+      assert.throws(() => codexArgs({ ...target, resume_id: "--last" }));
+      assert.throws(() => codexArgs({ ...target, room: "hello world" }));
+      return { outcome: "exited", code: 0 };
+    },
+  };
+  assert.deepEqual(await new Waker(s, {}, undefined, () => adapter).tick(), [
+    "codex editor@podcast exited",
+  ]);
 });
